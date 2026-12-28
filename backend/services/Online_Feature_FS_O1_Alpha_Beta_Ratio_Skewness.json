@@ -1,0 +1,53 @@
+{
+  "label": "FS_OriginalStep2Class (mental fatigue, 1-2=Low, 3-5=High)",
+  "feature": "O1_Alpha_Beta_Ratio_Skewness",
+  "channel": "O1",
+  "method": "CWT amor, 1-45 Hz, 1 s frames, 50% overlap (11 frames)",
+  "fs_hz": 250,
+  "window": "stimulation 7-13 s of each 13 s segment (6 s)",
+  "computation": [
+    "per frame: mean |cfs|^2 in Alpha [8,13) and Beta [13,30) at O1",
+    "ratio series r = Alpha/Beta (11 values)",
+    "feature = skewness of r (mean(((r-mu)/sd)^3), sd with n-1)",
+    "subtract same feature of the first good trial of the same Pattern+Block (SSVEP_Web: block = 30 trials)",
+    "online z-score: PriorRunningZ with prior_mean/prior_sd, k=50",
+    "clip to [clip_low, clip_high]"
+  ],
+  "prior_mean_original": -0.110131,
+  "prior_sd_original": 1.20159,
+  "clip_low": -2.45108,
+  "clip_high": 2.31755,
+  "class_mean_low_z": 0.13622256592096293,
+  "class_mean_high_z": -0.0977628878820731,
+  "decision": "nearest class mean: High if |z-mean_high| < |z-mean_low|",
+  "threshold_z": 0.019229839019444916,
+  "high_side": "below threshold",
+  "loso_per_person_BA_pct": 56.5,
+  "loso_nested_selection_BA_pct": 55.4,
+  "subjects_above_50pct": "15/19",
+  "logged_features": {
+    "O1_Beta_Gamma_Ratio_Skewness": {
+      "prior_mean_original": -0.0819475,
+      "prior_sd_original": 1.36732,
+      "clip_low": -2.50179,
+      "clip_high": 2.50269
+    },
+    "O2_Pz_AbsDiff_Beta_Skewness": {
+      "prior_mean_original": -0.0444271,
+      "prior_sd_original": 0.720134,
+      "clip_low": -2.46295,
+      "clip_high": 2.62739
+    },
+    "O1O2_AVG_Alpha_Beta_Ratio_Entropy": {
+      "prior_mean_original": 0.0363499,
+      "prior_sd_original": 0.344702,
+      "clip_low": -5.05773,
+      "clip_high": 3.26474
+    }
+  },
+  "channels": [
+    "O1",
+    "O2",
+    "Pz"
+  ]
+}
