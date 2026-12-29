@@ -969,13 +969,13 @@ const StimCalibration = (() => {
 
     function previewHtml() {
         return `
-            <div class="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-3 flex flex-col gap-2 h-full">
+            <div class="rounded-xl border border-[#e2e8f0] dark:border-[#2f3336] bg-[#f8fafc] dark:bg-[#16181c] p-3 flex flex-col gap-2 h-full">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-[#334155]">ภาพจำลองจอผู้ทดสอบ</span>
+                    <span class="text-xs font-bold text-[#334155] dark:text-[#e7e9ea]">ภาพจำลองจอผู้ทดสอบ</span>
                     <button type="button" onclick="StimCalibration.openPOV()" title="แสดงจอผู้ทดสอบเต็มจอ แล้วกด Spacebar เพื่อเริ่ม Calibrate"
-                        class="text-[11px] font-bold text-[#076875] hover:underline cursor-pointer">เปิดจอที่ 2 ↗</button>
+                        class="text-[11px] font-bold text-[#076875] dark:text-[#67d4c9] hover:underline cursor-pointer">เปิดจอที่ 2 ↗</button>
                 </div>
-                <div class="relative w-full rounded-lg overflow-hidden border border-slate-300" style="aspect-ratio: 16 / 9; background:#808080;">
+                <div class="relative w-full rounded-lg overflow-hidden border border-slate-300 dark:border-[#2f3336]" style="aspect-ratio: 16 / 9; background:#808080;">
                     <canvas id="stimcal-preview-canvas" class="absolute inset-0 w-full h-full block"></canvas>
                 </div>
             </div>`;
@@ -1002,12 +1002,23 @@ const StimCalibration = (() => {
             const fk = (ev.fallback || {})[fb];
             if (v === "Recalibrate") action = `<button type="button" onclick="StimCalibration.rerunFreq(${fb})" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer" title="ครบ ${rc.max} รอบแล้วยังไม่ผ่าน ระบบจะเลือกรูปแบบที่ z เฉลี่ยทุกรอบสูงสุดให้ (Fallback)">Calibrate ${fb} Hz ใหม่ (รอบ ${rc.rounds + 1}/${rc.max})</button>`;
             else if (String(v).startsWith("Retest")) action = `<button type="button" onclick="StimCalibration.retestTies(${fb})" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-600 text-white hover:bg-violet-700 cursor-pointer">Retest ตัวที่เสมอ</button>`;
+            const detailText = chosen
+                ? `Pref ${chosen.preference ?? "—"} • PSD ${fmt(chosen.target_psd, 3)} • z ${fmt(ev.rows[chosen.TrID]?.z, 2)}${fk ? ` • z เฉลี่ย ${fmt(fk.mean, 2)} (${fk.n_measure} ครั้ง)` : ""}`
+                : (rc.rounds ? `Recalibrate แล้ว ${rc.rounds}/${rc.max} รอบ` : "");
             return `
-                <tr class="border-b border-[#edf1f4] last:border-0">
-                    <td class="py-1.5 pr-2 font-mono text-xs font-bold text-[#14283f]">${fb} Hz</td>
-                    <td class="py-1.5 pr-2">${statusPill(v)}${fk ? ` <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${fk.weak ? "bg-rose-50 text-rose-700 border-rose-300" : "bg-amber-50 text-amber-800 border-amber-300"}" title="Recalibrate ครบ ${rc.max} รอบแล้วไม่มี Pass — เลือกจาก ${fk.metric === "snr" ? "SNR" : "z"} เฉลี่ยทุกรอบสูงสุด (${fmt(fk.mean, 2)}, วัด ${fk.n_measure} ครั้ง)${fk.weak ? " — ต่ำกว่า " + fk.weak_threshold + ": ไม่มี SSVEP ชัด ควรตรวจหมวก/อิเล็กโทรด" : ""}">Fallback${fk.weak ? " ⚠ ไม่มี SSVEP ชัด" : ""}</span>` : ""}${ev.locked && ev.locked[fb] !== undefined ? ` <span class="text-[11px] font-mono text-slate-500" title="ล็อกผลแล้ว — ไม่เปลี่ยนเมื่อ Calibrate ความถี่อื่นใหม่หรือเปลี่ยน δ">🔒 ${esc(String(ev.locked[fb]).replace("T", " ").slice(0, 16))}</span>` : ""}</td>
-                    <td class="py-1.5 pr-2 font-mono text-xs text-slate-600">${chosen ? `Pref ${chosen.preference ?? "—"} • PSD ${fmt(chosen.target_psd, 3)} • z ${fmt(ev.rows[chosen.TrID]?.z, 2)}${fk ? ` • z เฉลี่ย ${fmt(fk.mean, 2)} (${fk.n_measure} ครั้ง)` : ""}` : (rc.rounds ? `Recalibrate แล้ว ${rc.rounds}/${rc.max} รอบ` : "")}</td>
-                    <td class="py-1.5 text-right">${action}</td>
+                <tr class="border-b border-[#edf1f4] dark:border-[#2f3336] last:border-0">
+                    <td class="py-2.5 pr-3 font-mono text-sm font-bold text-[#14283f] dark:text-[#e7e9ea] whitespace-nowrap w-[84px]">${fb} Hz</td>
+                    <td class="py-2.5 pr-3 font-mono text-xs text-slate-500 dark:text-[#8b98a5]">
+                        ${detailText || `<span class="opacity-50">—</span>`}
+                    </td>
+                    <td class="py-2.5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center justify-end gap-2">
+                            ${statusPill(v)}
+                            ${fk ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${fk.weak ? "bg-rose-50 text-rose-700 border-rose-300" : "bg-amber-50 text-amber-800 border-amber-300"}" title="Recalibrate ครบ ${rc.max} รอบแล้วไม่มี Pass — เลือกจาก ${fk.metric === "snr" ? "SNR" : "z"} เฉลี่ยทุกรอบสูงสุด (${fmt(fk.mean, 2)}, วัด ${fk.n_measure} ครั้ง)${fk.weak ? " — ต่ำกว่า " + fk.weak_threshold + ": ไม่มี SSVEP ชัด ควรตรวจหมวก/อิเล็กโทรด" : ""}">Fallback${fk.weak ? " ⚠ ไม่มี SSVEP ชัด" : ""}</span>` : ""}
+                            ${ev.locked && ev.locked[fb] !== undefined ? `<span class="text-[11px] font-mono text-slate-500 dark:text-[#8b98a5]" title="ล็อกผลแล้ว — ไม่เปลี่ยนเมื่อ Calibrate ความถี่อื่นใหม่หรือเปลี่ยน δ">🔒 ${esc(String(ev.locked[fb]).replace("T", " ").slice(0, 16))}</span>` : ""}
+                            ${action}
+                        </div>
+                    </td>
                 </tr>`;
         }).join("");
 
