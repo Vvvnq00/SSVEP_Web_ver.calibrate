@@ -1,7 +1,5 @@
 /**
  * js/stage2-tabs.js
- * แท็บย่อยของ Stage 2 — ทุกแท็บ (รวม Monitor) ลงทะเบียนผ่าน Stage2Tabs.register()
- * ป้ายแผง: data-s2-tab="<id>"  |  data-s2-tab="*" = แสดงทุกแท็บ
  */
 const Stage2Tabs = (() => {
     const tabs = [];
