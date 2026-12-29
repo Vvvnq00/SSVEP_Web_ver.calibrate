@@ -146,30 +146,87 @@ const AuthUI = (() => {
     // ---------------------------------------------------------------- header
     function renderHeader() {
         if (authDisabled) return;
-        // แถบบางด้านบนสุดของหัวเว็บ (ไม่เบียดเมนูขั้นตอน)
         const header = document.querySelector("header.site-header") || document.querySelector("header");
         if (!header || !me) return;
-        let box = document.getElementById("auth-header-box");
+
+        let box = document.getElementById("auth-header-slot");
         if (!box) {
-            const bar = document.createElement("div");
-            bar.className = "auth-topbar border-b border-slate-100";
-            bar.innerHTML = `<div id="auth-header-box" class="max-w-[1440px] mx-auto px-5 sm:px-7 py-1.5 flex items-center justify-end gap-2"></div>`;
-            header.insertBefore(bar, header.firstChild);
-            box = document.getElementById("auth-header-box");
+            const inner = header.querySelector(".header-inner") || header;
+            box = document.createElement("div");
+            box.id = "auth-header-slot";
+            box.className = "flex items-center gap-2 shrink-0";
+            inner.appendChild(box);
         }
+
+        const oldTopbar = header.querySelector(".auth-topbar");
+        if (oldTopbar) oldTopbar.remove();
+
         const teams = me.teams || [];
-        box.innerHTML = `${PREVIEW ? `<span class="mr-auto px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold" title="ข้อมูลบัญชี/ทีมเป็นข้อมูลสมมติ — กดปุ่มได้ แต่ไม่ได้บันทึกจริง">โหมดตัวอย่าง UI</span>` : ""}
-            <select id="auth-team-select" title="ทีมที่ใช้งานอยู่ — ข้อมูลอาสาสมัครและไฟล์แยกตามทีม"
-                class="max-w-[240px] px-2.5 py-1 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">
-                ${teams.map(t => `<option value="${t.id}" ${t.id === me.current_team_id ? "selected" : ""}>👥 ${esc(t.name)}</option>`).join("")}
-            </select>
+        const activeTeam = teams.find(t => t.id === me.current_team_id) || teams[0];
+        const invCount = (me.invitations || []).length;
+        const initial = String(me.user.username || "U").trim().charAt(0).toUpperCase();
+
+        box.innerHTML = `
+            <!-- Custom Team Dropdown -->
+            <div class="team-dropdown-wrap" id="team-dropdown-wrap">
+                <button type="button" id="auth-team-btn"
+                    class="auth-pill h-10 inline-flex items-center gap-2 px-3.5 rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap transition-colors">
+                    <span class="truncate max-w-[150px]">${esc(activeTeam ? activeTeam.name : "เลือกทีม")}</span>
+                    <svg class="w-3.5 h-3.5 opacity-70 transition-transform duration-150 shrink-0" id="auth-team-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m6 9 6 6 6-6"/>
+                    </svg>
+                </button>
+                <div id="auth-team-menu" class="team-dropdown-menu hidden">
+                    <div class="team-dropdown-header">เลือกทีมที่ใช้งาน</div>
+                    ${teams.map(t => {
+                        const isCur = t.id === me.current_team_id;
+                        return `
+                        <button type="button" data-team-id="${t.id}" class="team-dropdown-item ${isCur ? "is-active" : ""}">
+                            <span class="truncate">${esc(t.name)}</span>
+                            ${isCur ? `<svg class="w-4 h-4 shrink-0 text-[#087f8c] dark:text-[#67d4c9]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>` : ""}
+                        </button>`;
+                    }).join("")}
+                </div>
+            </div>
+
+            <!-- ปุ่มชื่อผู้ใช้ -->
             <button type="button" onclick="navigateToStage(5)" title="${esc(me.user.email)}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap max-w-[220px] overflow-hidden text-ellipsis">
-                👤 ${esc(me.user.username)}${(me.invitations || []).length ? ` <span class="ml-1 px-1.5 rounded-full bg-amber-500 text-white">${me.invitations.length}</span>` : ""}
+                class="auth-pill h-10 inline-flex items-center gap-2 px-2.5 pr-3.5 rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap max-w-[190px] transition-colors">
+                <span class="w-6 h-6 rounded-full bg-[#087f8c] text-white inline-flex items-center justify-center text-xs font-bold shrink-0">${esc(initial)}</span>
+                <span class="truncate">${esc(me.user.username)}</span>
+                ${invCount ? `<span class="px-1.5 py-0.5 leading-none rounded-full bg-amber-500 text-white text-[11px] font-extrabold shrink-0">${invCount}</span>` : ""}
             </button>
+
+            <!-- ปุ่มออกจากระบบ -->
             <button type="button" id="auth-logout-btn" title="ออกจากระบบ"
-                class="px-2.5 py-1 rounded-full border border-slate-200 bg-white text-xs font-bold text-rose-700 hover:bg-rose-50 cursor-pointer whitespace-nowrap">ออกจากระบบ</button>`;
-        box.querySelector("#auth-team-select").onchange = e => switchTeam(Number(e.target.value), e.target);
+                class="auth-logout-btn h-10 px-3.5 rounded-full border border-rose-200 bg-white text-sm font-bold text-rose-600 hover:bg-rose-50 cursor-pointer whitespace-nowrap transition-colors">
+                ออกจากระบบ
+            </button>`;
+
+        const btn = box.querySelector("#auth-team-btn");
+        const menu = box.querySelector("#auth-team-menu");
+        const chev = box.querySelector("#auth-team-chevron");
+
+        const closeMenu = () => {
+            menu.classList.add("hidden");
+            chev.style.transform = "";
+        };
+
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            const isHidden = menu.classList.contains("hidden");
+            menu.classList.toggle("hidden", !isHidden);
+            chev.style.transform = isHidden ? "rotate(180deg)" : "";
+        };
+
+        menu.querySelectorAll("[data-team-id]").forEach(item => {
+            item.onclick = () => {
+                closeMenu();
+                switchTeam(Number(item.dataset.teamId));
+            };
+        });
+
+        document.addEventListener("click", closeMenu, { once: false });
         box.querySelector("#auth-logout-btn").onclick = logout;
     }
 
@@ -280,58 +337,76 @@ const AuthUI = (() => {
         const pend = members ? members.pending_invitations : [];
         const myInvs = me.invitations || [];
 
-        body.innerHTML = [
+        // คอลัมน์ซ้าย: รวม "บัญชีของฉัน" + "ทีมของฉัน" ไว้ด้วยกัน
+        const leftCol = [
             card("บัญชีของฉัน", `อีเมลที่ใช้เข้าสู่ระบบ: <b>${esc(me.user.email)}</b>`, `
-                <label class="block text-xs font-bold text-slate-600">ชื่อผู้ใช้</label>
-                <div class="flex gap-2"><input id="st-username" class="${inputCls}" maxlength="100" value="${esc(me.user.username)}" />
-                <button type="button" id="st-username-save" class="${btnCls} shrink-0">บันทึก</button></div>
+                <label class="block text-sm font-bold text-slate-600">ชื่อผู้ใช้</label>
+                <div class="flex gap-2">
+                    <input id="st-username" class="${inputCls}" maxlength="100" value="${esc(me.user.username)}" />
+                    <button type="button" id="st-username-save" class="${btnCls} shrink-0">บันทึก</button>
+                </div>
                 <div class="pt-3 border-t border-[#edf1f4] mt-3"></div>
-                <label class="block text-xs font-bold text-slate-600">เปลี่ยนรหัสผ่าน</label>
+                <label class="block text-sm font-bold text-slate-600">เปลี่ยนรหัสผ่าน</label>
                 <input id="st-pw-cur" type="password" autocomplete="current-password" class="${inputCls}" placeholder="รหัสผ่านปัจจุบัน" />
                 <input id="st-pw-new" type="password" autocomplete="new-password" class="${inputCls}" placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)" />
                 <input id="st-pw-new2" type="password" autocomplete="new-password" class="${inputCls}" placeholder="ยืนยันรหัสผ่านใหม่" />
                 <button type="button" id="st-pw-save" class="${btnCls}">เปลี่ยนรหัสผ่าน</button>
-                <p class="text-[11px] text-slate-500">เปลี่ยนแล้วเครื่องอื่นที่เข้าระบบด้วยบัญชีนี้จะถูกออกจากระบบ</p>`),
-
-            team ? card(`ทีม: ${esc(team.name)}`, "สมาชิกทุกคนใช้งานและจัดการทีมได้เหมือนกัน ยกเว้นลบเจ้าของทีมออกไม่ได้", `
-                <label class="block text-xs font-bold text-slate-600">ชื่อทีม</label>
-                <div class="flex gap-2"><input id="st-team-name" class="${inputCls}" maxlength="150" value="${esc(team.name)}" />
-                <button type="button" id="st-team-save" class="${btnCls} shrink-0">บันทึก</button></div>
-                <div class="pt-3 border-t border-[#edf1f4] mt-3"></div>
-                <div class="text-xs font-bold text-slate-600">สมาชิก (${mem.length})</div>
-                ${mem.map(m => `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#edf1f4] text-sm">
-                        <div class="min-w-0"><b>${esc(m.username)}</b>${m.is_owner ? ` <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#edf7f7] text-[#076875] font-bold">เจ้าของทีม</span>` : ""}${m.is_me ? ` <span class="text-[10px] text-slate-500">(คุณ)</span>` : ""}
-                            <div class="text-xs text-slate-500 truncate">${esc(m.email)}</div></div>
-                        ${m.is_owner ? "" : `<button type="button" data-rm="${m.user_id}" data-name="${esc(m.username)}" data-me="${m.is_me ? 1 : 0}" class="${btn2Cls} text-rose-700">${m.is_me ? "ออกจากทีม" : "ลบออก"}</button>`}
-                    </div>`).join("")}
-                <div class="pt-3 border-t border-[#edf1f4] mt-3"></div>
-                <label class="block text-xs font-bold text-slate-600">เพิ่มสมาชิก (อีเมล บรรทัดละ 1 หรือคั่นด้วย ,)</label>
-                <textarea id="st-invite-emails" rows="3" class="${inputCls} font-mono" placeholder="member@example.com"></textarea>
-                <button type="button" id="st-invite-send" class="${btnCls}">ส่งคำเชิญ</button>
-                <p class="text-[11px] text-slate-500">ผู้ถูกเชิญจะเห็นคำเชิญเมื่อเข้าสู่ระบบด้วยอีเมลนั้น (ยังไม่มีบัญชีให้สมัครด้วยอีเมลนี้) — ไม่มีการส่งอีเมลเชิญ แจ้งให้เขาทราบเองด้วย</p>
-                ${pend.length ? `<div class="text-xs font-bold text-slate-600 pt-2">คำเชิญที่รอตอบรับ (${pend.length})</div>` + pend.map(i => `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-sm">
-                        <div class="min-w-0"><span class="font-mono">${esc(i.email)}</span><div class="text-xs text-slate-500">เชิญโดย ${esc(i.invited_by)}</div></div>
-                        <button type="button" data-cancel="${i.id}" class="${btn2Cls}">ยกเลิกคำเชิญ</button>
-                    </div>`).join("") : ""}`) : "",
+                <p class="text-xs text-slate-500">เปลี่ยนแล้วเครื่องอื่นที่เข้าระบบด้วยบัญชีนี้จะถูกออกจากระบบ</p>`),
 
             card("ทีมของฉัน", "ข้อมูลอาสาสมัคร ผล Calibration และไฟล์บันทึกแยกตามทีม — เลือกทีมที่จะใช้งานได้ที่นี่หรือที่หัวเว็บ", `
                 ${(me.teams || []).map(t => `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${t.id === me.current_team_id ? "border-[#087f8c] bg-[#edf7f7]" : "border-[#edf1f4]"} text-sm">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${t.id === me.current_team_id ? "border-[#087f8c] bg-[#edf7f7]" : "border-[#edf1f4]"} text-sm">
                         <div><b>${esc(t.name)}</b> <span class="text-xs text-slate-500">• สมาชิก ${t.members} คน${t.is_owner ? " • คุณเป็นเจ้าของ" : ""}</span></div>
                         ${t.id === me.current_team_id ? `<span class="text-xs font-bold text-[#076875]">ใช้งานอยู่</span>` : `<button type="button" data-sel="${t.id}" class="${btn2Cls}">ใช้ทีมนี้</button>`}
                     </div>`).join("")}
                 ${myInvs.length ? `<div class="text-xs font-bold text-amber-700 pt-2">คำเชิญถึงคุณ</div>` + myInvs.map(i => `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm">
                         <div><b>${esc(i.team_name)}</b><div class="text-xs text-slate-500">เชิญโดย ${esc(i.invited_by)}</div></div>
-                        <div class="flex gap-1.5"><button type="button" data-acc="${i.id}" class="${btn2Cls} text-[#076875]">ตอบรับ</button><button type="button" data-dec="${i.id}" class="${btn2Cls}">ปฏิเสธ</button></div>
+                        <div class="flex gap-1.5">
+                            <button type="button" data-acc="${i.id}" class="${btn2Cls} text-[#076875]">ตอบรับ</button>
+                            <button type="button" data-dec="${i.id}" class="${btn2Cls}">ปฏิเสธ</button>
+                        </div>
                     </div>`).join("") : ""}
                 <div class="pt-3 border-t border-[#edf1f4] mt-3"></div>
-                <label class="block text-xs font-bold text-slate-600">สร้างทีมใหม่</label>
-                <div class="flex gap-2"><input id="st-new-team" class="${inputCls}" maxlength="150" placeholder="ชื่อทีม" />
-                <button type="button" id="st-new-team-save" class="${btnCls} shrink-0">สร้าง</button></div>`)
+                <label class="block text-sm font-bold text-slate-600">สร้างทีมใหม่</label>
+                <div class="flex gap-2">
+                    <input id="st-new-team" class="${inputCls}" maxlength="150" placeholder="ชื่อทีม" />
+                    <button type="button" id="st-new-team-save" class="${btnCls} shrink-0">สร้าง</button>
+                </div>`)
         ].join("");
+
+        // คอลัมน์ขวา: "ทีมปัจจุบัน" (สมาชิก + เพิ่มสมาชิก + คำเชิญที่รอตอบรับ)
+        const rightCol = team ? card(`ทีม: ${esc(team.name)}`, "สมาชิกทุกคนใช้งานและจัดการทีมได้เหมือนกัน ยกเว้นลบเจ้าของทีมออกไม่ได้", `
+            <label class="block text-sm font-bold text-slate-600">ชื่อทีม</label>
+            <div class="flex gap-2">
+                <input id="st-team-name" class="${inputCls}" maxlength="150" value="${esc(team.name)}" />
+                <button type="button" id="st-team-save" class="${btnCls} shrink-0">บันทึก</button>
+            </div>
+            <div class="pt-3 border-t border-[#edf1f4] mt-3"></div>
+            <div class="text-sm font-bold text-slate-600">สมาชิก (${mem.length})</div>
+            ${mem.map(m => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-[#edf1f4] text-sm">
+                    <div class="min-w-0">
+                        <b>${esc(m.username)}</b>${m.is_owner ? ` <span class="text-[11px] px-1.5 py-0.5 rounded bg-[#edf7f7] text-[#076875] font-bold">เจ้าของทีม</span>` : ""}${m.is_me ? ` <span class="text-[11px] text-slate-500">(คุณ)</span>` : ""}
+                        <div class="text-xs text-slate-500 truncate">${esc(m.email)}</div>
+                    </div>
+                    ${m.is_owner ? "" : `<button type="button" data-rm="${m.user_id}" data-name="${esc(m.username)}" data-me="${m.is_me ? 1 : 0}" class="${btn2Cls} text-rose-700">${m.is_me ? "ออกจากทีม" : "ลบออก"}</button>`}
+                </div>`).join("")}
+            <div class="pt-3 border-t border-[#edf1f4] mt-3"></div>
+            <label class="block text-sm font-bold text-slate-600">เพิ่มสมาชิก (อีเมล บรรทัดละ 1 หรือคั่นด้วย ,)</label>
+            <textarea id="st-invite-emails" rows="3" class="${inputCls} font-mono" placeholder="member@example.com"></textarea>
+            <button type="button" id="st-invite-send" class="${btnCls}">ส่งคำเชิญ</button>
+            <p class="text-xs text-slate-500">ผู้ถูกเชิญจะเห็นคำเชิญเมื่อเข้าสู่ระบบด้วยอีเมลนั้น (ยังไม่มีบัญชีให้สมัครด้วยอีเมลนี้) — ไม่มีการส่งอีเมลเชิญ แจ้งให้เขาทราบเองด้วย</p>
+            ${pend.length ? `<div class="text-sm font-bold text-slate-600 pt-2">คำเชิญที่รอตอบรับ (${pend.length})</div>` + pend.map(i => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+                    <div class="min-w-0"><span class="font-mono">${esc(i.email)}</span><div class="text-xs text-slate-500">เชิญโดย ${esc(i.invited_by)}</div></div>
+                    <button type="button" data-cancel="${i.id}" class="${btn2Cls}">ยกเลิกคำเชิญ</button>
+                </div>`).join("") : ""}`) : "";
+
+        body.innerHTML = `
+            <div class="space-y-4">${leftCol}</div>
+            <div class="space-y-4">${rightCol}</div>
+        `;
 
         const $ = id => document.getElementById(id);
         $("st-username-save").onclick = async () => {
