@@ -336,7 +336,16 @@
     <script src="js/frame_timing.js?v=1"></script>
     <script>
         let latestState = { phase: 'IDLE', isRunning: false };
+        let latestStateSeq = 0;
         const subChannel = new BroadcastChannel('ssvep_bci_dual_screen');
+
+        function applySubjectState(newState) {
+            if (!newState) return;
+            const seq = Number(newState.seq ?? newState.phaseStartEpoch ?? 0);
+            if (seq && latestStateSeq && seq < latestStateSeq) return;
+            if (seq) latestStateSeq = seq;
+            latestState = newState;
+        }
 
         // ซิงค์ธีมมืด/สว่างจากหน้าจอหลักทันทีที่โหลด
         if (localStorage.getItem('ssvep_theme') === 'dark' ||
@@ -345,11 +354,11 @@
         }
 
         window.updateSubjectRenderState = function (newState) {
-            if (newState) latestState = newState;
+            applySubjectState(newState);
         };
 
         subChannel.onmessage = (event) => {
-            if (event.data) latestState = event.data;
+            applySubjectState(event.data);
         };
 
         function resizeSubjectCanvas() {
