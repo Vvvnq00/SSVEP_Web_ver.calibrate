@@ -226,10 +226,22 @@ const AuthUI = (() => {
             };
         });
 
-        document.addEventListener("click", closeMenu, { once: false });
+        if (!box.dataset.docClickBound) {
+            box.dataset.docClickBound = "1";
+            document.addEventListener("click", (e) => {
+                const curBox = document.getElementById("auth-header-slot");
+                const curMenu = curBox && curBox.querySelector("#auth-team-menu");
+                const curBtn = curBox && curBox.querySelector("#auth-team-btn");
+                const curChev = curBox && curBox.querySelector("#auth-team-chevron");
+                if (!curMenu || curMenu.classList.contains("hidden")) return;
+                if (!curMenu.contains(e.target) && !(curBtn && curBtn.contains(e.target))) {
+                    curMenu.classList.add("hidden");
+                    if (curChev) curChev.style.transform = "";
+                }
+            });
+        }
         box.querySelector("#auth-logout-btn").onclick = logout;
     }
-
     function renderInviteBanner() {
         let bar = document.getElementById("auth-invite-banner");
         if (authDisabled) { if (bar) bar.remove(); return; }
@@ -438,6 +450,7 @@ const AuthUI = (() => {
             };
         }
         body.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+            if (!team) return;
             const self = b.dataset.me === "1";
             if (!confirm(self ? `ออกจากทีม "${team.name}"? (จะใช้ข้อมูลของทีมนี้ไม่ได้อีกจนกว่าจะมีคนเชิญใหม่)` : `ลบ ${b.dataset.name} ออกจากทีม "${team.name}"?`)) return;
             try {
@@ -447,6 +460,7 @@ const AuthUI = (() => {
                 toast("ลบสมาชิกออกจากทีมแล้ว"); await reload(); renderSettings();
             } catch (e) { toast(e.message, "error"); }
         });
+
         body.querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
             try { await api(`/api/teams/${team.id}/invitations/${b.dataset.cancel}`, undefined, "DELETE"); renderSettings(); }
             catch (e) { toast(e.message, "error"); }
