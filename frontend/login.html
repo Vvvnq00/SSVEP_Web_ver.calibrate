@@ -1,534 +1,941 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="referrer" content="no-referrer" />
-<title>เข้าสู่ระบบ — SSVEP-BCI & Fatigue Assessment</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-<script>
-  if (localStorage.getItem("ssvep_theme") === "dark") {
-    document.documentElement.classList.add("dark");
-  }
-</script>
-<style>
-  :root {
-    --bg: #f3f6fa;
-    --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --input: #f8fafb;
-    --ink: #14283f;
-    --ink-2: #334155;
-    --muted: #64748b;
-    --line: #e2eaf0;
-    --line-strong: #cbd5e1;
-    --teal: #087f8c;
-    --teal-hover: #076875;
-    --accent: #087f8c;
-    --danger-bg: #fef3f2;
-    --danger-line: #fecdca;
-    --danger: #b42318;
-    --ok-bg: #ecfdf3;
-    --ok-line: #abefc6;
-    --ok: #067647;
-    --shadow: 0 12px 36px rgba(25, 49, 74, .06);
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>เข้าสู่ระบบ — SSVEP-BCI & Fatigue Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+  <script>
+    if (localStorage.getItem("ssvep_theme") === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --input: #f8fafb;
+      --ink: #14283f;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --line: #e2eaf0;
+      --line-strong: #cbd5e1;
+      --teal: #087f8c;
+      --teal-hover: #076875;
+      --accent: #087f8c;
+      --danger-bg: #fef3f2;
+      --danger-line: #fecdca;
+      --danger: #b42318;
+      --ok-bg: #ecfdf3;
+      --ok-line: #abefc6;
+      --ok: #067647;
+      --shadow: 0 12px 36px rgba(25, 49, 74, .06);
+    }
 
-  /* โหมดมืดสไตล์แอป X (ดำ-เทาเดียวกันทั้งเว็บ + สีเขียวประจำแอป) */
-  html.dark {
-    --bg: #000000;
-    --surface: #16181c;
-    --surface-2: #202327;
-    --input: #000000;
-    --ink: #e7e9ea;
-    --ink-2: #c9d1d9;
-    --muted: #8b98a5;
-    --line: #2f3336;
-    --line-strong: #4a4f57;
-    --teal: #087f8c;
-    --teal-hover: #076875;
-    --accent: #67d4c9;
-    --danger-bg: rgba(244, 33, 46, 0.16);
-    --danger-line: rgba(244, 33, 46, 0.4);
-    --danger: #fda4af;
-    --ok-bg: rgba(0, 186, 124, 0.16);
-    --ok-line: rgba(0, 186, 124, 0.35);
-    --ok: #6ee7b7;
-    --shadow: none;
-    color-scheme: dark;
-  }
+    /* โหมดมืดสไตล์แอป X (ดำ-เทาเดียวกันทั้งเว็บ + สีเขียวประจำแอป) */
+    html.dark {
+      --bg: #000000;
+      --surface: #16181c;
+      --surface-2: #202327;
+      --input: #000000;
+      --ink: #e7e9ea;
+      --ink-2: #c9d1d9;
+      --muted: #8b98a5;
+      --line: #2f3336;
+      --line-strong: #4a4f57;
+      --teal: #087f8c;
+      --teal-hover: #076875;
+      --accent: #67d4c9;
+      --danger-bg: rgba(244, 33, 46, 0.16);
+      --danger-line: rgba(244, 33, 46, 0.4);
+      --danger: #fda4af;
+      --ok-bg: rgba(0, 186, 124, 0.16);
+      --ok-line: rgba(0, 186, 124, 0.35);
+      --ok: #6ee7b7;
+      --shadow: none;
+      color-scheme: dark;
+    }
 
-  * { box-sizing: border-box; }
-  html { font-size: 16px; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg);
-    font-family: 'Noto Sans Thai', 'Inter', sans-serif;
-    color: var(--ink);
-    padding: 24px;
-    transition: background-color 0.2s, color 0.2s;
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  .theme-toggle {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-2);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    z-index: 50;
-    transition: background-color 0.15s, border-color 0.15s;
-  }
-  .theme-toggle:hover { background: var(--surface-2); }
+    html {
+      font-size: 16px;
+    }
 
-  .wrap { width: 100%; max-width: 450px; }
-  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-  .brand-icon {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: var(--surface); border: 1px solid var(--line);
-    color: var(--accent); display: grid; place-items: center; flex-shrink: 0;
-  }
-  .brand-icon svg { width: 26px; height: 26px; }
-  .brand h1 { font-size: 1.08rem; margin: 0; line-height: 1.3; color: var(--ink); }
-  .brand small { display: block; color: var(--muted); font-weight: 500; font-size: 0.85rem; margin-top: 2px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+      color: var(--ink);
+      padding: 24px;
+      transition: background-color 0.2s, color 0.2s;
+    }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    box-shadow: var(--shadow);
-    padding: 28px;
-  }
-  h2 { font-size: 1.25rem; margin: 0 0 6px; color: var(--ink); }
-  p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
-  label { display: block; font-size: 0.9rem; font-weight: 600; margin: 14px 0 6px; color: var(--ink); }
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 50;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
 
-  input, textarea {
-    width: 100%;
-    padding: 11px 13px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    font: inherit;
-    font-size: 0.95rem;
-    color: var(--ink);
-    background: var(--input);
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  input::placeholder, textarea::placeholder { color: var(--muted); }
-  input:focus, textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.22);
-  }
-  textarea { min-height: 96px; resize: vertical; font-family: 'Inter', 'Noto Sans Thai', monospace; font-size: 0.9rem; }
+    .theme-toggle:hover {
+      background: var(--surface-2);
+    }
 
-  .hint { font-size: 0.84rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .wrap {
+      width: 100%;
+      max-width: 450px;
+    }
 
-  button.primary {
-    width: 100%;
-    margin-top: 20px;
-    padding: 12px;
-    border: 0;
-    border-radius: 11px;
-    background: var(--teal);
-    color: #ffffff;
-    font: inherit;
-    font-weight: 700;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: background-color 0.15s;
-  }
-  button.primary:hover { background: var(--teal-hover); }
-  button.primary:disabled { opacity: 0.6; cursor: wait; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
 
-  button.ghost {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 12px;
-    font: inherit;
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: var(--accent);
-    cursor: pointer;
-  }
-  button.ghost:hover { border-color: var(--line-strong); }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
 
-  .links { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; font-size: 0.9rem; }
-  a { color: var(--accent); font-weight: 600; text-decoration: none; cursor: pointer; }
-  a:hover { text-decoration: underline; }
+    .brand-icon svg {
+      width: 26px;
+      height: 26px;
+    }
 
-  .msg { display: none; margin-top: 14px; padding: 11px 13px; border-radius: 11px; font-size: 0.88rem; line-height: 1.5; }
-  .msg.err { display: block; background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--danger); }
-  .msg.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-line); color: var(--ok); }
+    .brand h1 {
+      font-size: 1.08rem;
+      margin: 0;
+      line-height: 1.3;
+      color: var(--ink);
+    }
 
-  .view { display: none; }
-  .view.active { display: block; }
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
 
-  .inv {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 13px; border: 1px solid var(--line); background: var(--surface-2);
-    border-radius: 12px; margin-top: 8px; font-size: 0.9rem;
-  }
-  .inv b { display: block; color: var(--ink); }
-  .inv small { color: var(--muted); font-size: 0.84rem; }
-  .inv .btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
 
-  .steps { display: flex; gap: 6px; margin-bottom: 14px; }
-  .steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
-  .steps span.on { background: var(--accent); }
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
 
-  .pw { position: relative; }
-  .pw button {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.84rem;
-    font-weight: 600; cursor: pointer; padding: 4px 6px;
-  }
-  .pw button:hover { color: var(--ink); }
+    p.sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
 
-  .preview-bar {
-    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center;
-    background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-2);
-    padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-    z-index: 99; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-  }
-  .preview-bar button {
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-    border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 0.8rem; cursor: pointer;
-  }
-  .preview-bar button:hover { border-color: var(--accent); color: var(--accent); }
-</style>
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 14px 0 6px;
+      color: var(--ink);
+    }
+
+    /* เพิ่มเส้นขอบชัดเจนเฉพาะกรอบกรอกรายละเอียด */
+    input,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--line-strong);
+      border-radius: 11px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--input);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.22);
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      font-family: 'Inter', 'Noto Sans Thai', monospace;
+      font-size: 0.9rem;
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    /* รายการกรอบอีเมลสำหรับเชิญสมาชิก */
+    .invite-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .invite-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .invite-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .invite-row input.is-invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.14);
+    }
+
+    .invite-row input.is-valid {
+      border-color: var(--ok);
+    }
+
+    .invite-remove {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .invite-remove:hover {
+      border-color: var(--danger-line);
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .invite-list.only-one .invite-remove {
+      display: none;
+    }
+
+    .invite-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .invite-status {
+      font-size: 0.83rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .invite-status.err {
+      color: var(--danger);
+    }
+
+    .invite-status.ok {
+      color: var(--ok);
+    }
+
+    .invite-add-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--accent);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .invite-add-right:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--teal);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    button.primary:hover {
+      background: var(--teal-hover);
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    button.ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    button.ghost:hover {
+      border-color: var(--line-strong);
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      font-size: 0.9rem;
+    }
+
+    .links:has(> :only-child) {
+      justify-content: center;
+      text-align: center;
+    }
+
+    a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .msg {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .msg.err {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-line);
+      color: var(--danger);
+    }
+
+    .msg.ok {
+      display: block;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-line);
+      color: var(--ok);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .inv {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 12px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .inv b {
+      display: block;
+      color: var(--ink);
+    }
+
+    .inv small {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .inv .btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .steps span {
+      flex: 1;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--line);
+    }
+
+    .steps span.on {
+      background: var(--accent);
+    }
+
+    .pw {
+      position: relative;
+    }
+
+    .pw button {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .pw button:hover {
+      color: var(--ink);
+    }
+
+    .preview-bar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 99;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .preview-bar button {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .preview-bar button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
 </head>
+
 <body>
-<button type="button" class="theme-toggle" id="btn-theme-toggle" title="สลับโหมดมืด / สว่าง" aria-label="สลับโหมดมืด / สว่าง">
-  <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-      d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-  </svg>
-</button>
+  <button type="button" class="theme-toggle" id="btn-theme-toggle" title="สลับโหมดมืด / สว่าง"
+    aria-label="สลับโหมดมืด / สว่าง">
+    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+    </svg>
+  </button>
 
-<div class="wrap">
-  <div class="brand">
-    <div class="brand-icon" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none">
-        <path d="M4 16h5l3-8 6 16 3-8h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.4" opacity=".28"/>
-      </svg>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M4 16h5l3-8 6 16 3-8h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.4" opacity=".28" />
+        </svg>
+      </div>
+      <h1>SSVEP-BCI & Fatigue Assessment<small>ระบบบันทึกการทดลองสำหรับทีมวิจัย</small></h1>
     </div>
-    <h1>SSVEP-BCI & Fatigue Assessment<small>ระบบบันทึกการทดลองสำหรับทีมวิจัย</small></h1>
-  </div>
 
-  <div class="card">
-    <form class="view" id="v-login" autocomplete="on">
-      <h2>เข้าสู่ระบบ</h2>
-      <p class="sub">ใช้อีเมลและรหัสผ่านของคุณ</p>
-      <label for="li-email">อีเมล</label>
-      <input id="li-email" type="email" autocomplete="username" placeholder="name@example.com" required />
-      <label for="li-pw">รหัสผ่าน</label>
-      <div class="pw">
-        <input id="li-pw" type="password" autocomplete="current-password" placeholder="อย่างน้อย 8 ตัวอักษร" required />
-        <button type="button" data-eye="li-pw">แสดง</button>
-      </div>
-      <button class="primary" type="submit">เข้าสู่ระบบ</button>
-      <div class="msg" id="li-msg"></div>
-      <div class="links"><a data-go="forgot">ลืมรหัสผ่าน?</a><a data-go="signup">สมัครบัญชีใหม่</a></div>
-    </form>
-
-    <form class="view" id="v-signup" autocomplete="on">
-      <div class="steps"><span class="on"></span><span></span></div>
-      <h2>สมัครบัญชีใหม่</h2>
-      <p class="sub">ขั้นที่ 1 จาก 2 — สร้างบัญชีและทีมของคุณ</p>
-      <label for="su-email">อีเมล</label>
-      <input id="su-email" type="email" autocomplete="email" required />
-      <div class="hint">ถ้ามีคนเชิญคุณเข้าทีมไว้แล้ว ให้ใช้อีเมลเดียวกับที่ถูกเชิญ</div>
-      <label for="su-name">ชื่อผู้ใช้</label>
-      <input id="su-name" type="text" autocomplete="name" maxlength="100" required />
-      <label for="su-pw">รหัสผ่าน</label>
-      <div class="pw">
-        <input id="su-pw" type="password" autocomplete="new-password" minlength="8" required />
-        <button type="button" data-eye="su-pw">แสดง</button>
-      </div>
-      <div class="hint">อย่างน้อย 8 ตัวอักษร</div>
-      <label for="su-pw2">ยืนยันรหัสผ่าน</label>
-      <input id="su-pw2" type="password" autocomplete="new-password" minlength="8" required />
-      <label for="su-team">ชื่อทีม</label>
-      <input id="su-team" type="text" maxlength="150" placeholder="เช่น ทีมวิจัย SSVEP" />
-      <div class="hint">เว้นว่างได้ถ้าจะเข้าร่วมทีมที่เชิญคุณไว้เท่านั้น</div>
-      <button class="primary" type="submit">สร้างบัญชี</button>
-      <div class="msg" id="su-msg"></div>
-      <div class="links"><a data-go="login">มีบัญชีแล้ว? เข้าสู่ระบบ</a></div>
-    </form>
-
-    <form class="view" id="v-invite">
-      <div class="steps"><span class="on"></span><span class="on"></span></div>
-      <h2>เพิ่มสมาชิกในทีม</h2>
-      <p class="sub">ขั้นที่ 2 จาก 2 — ใส่อีเมลสมาชิก (บรรทัดละ 1 อีเมล หรือคั่นด้วย ,) สมาชิกจะเห็นคำเชิญเมื่อเข้าสู่ระบบด้วยอีเมลนั้น ข้ามขั้นนี้แล้วเพิ่มภายหลังที่ "ตั้งค่า" ได้</p>
-      <label for="iv-emails">อีเมลสมาชิก</label>
-      <textarea id="iv-emails" placeholder="member1@example.com&#10;member2@example.com"></textarea>
-      <button class="primary" type="submit">ส่งคำเชิญและเข้าสู่ระบบ</button>
-      <div class="msg" id="iv-msg"></div>
-      <div class="links"><a id="iv-skip">ข้าม — เข้าสู่ระบบเลย</a></div>
-    </form>
-
-    <div class="view" id="v-noteam">
-      <h2>เลือกทีม</h2>
-      <p class="sub" id="nt-sub">บัญชีของคุณยังไม่ได้อยู่ในทีมใด</p>
-      <div id="nt-invites"></div>
-      <form id="nt-create">
-        <label for="nt-name">หรือสร้างทีมใหม่</label>
-        <input id="nt-name" type="text" maxlength="150" placeholder="ชื่อทีม" required />
-        <button class="primary" type="submit">สร้างทีม</button>
+    <div class="card">
+      <form class="view" id="v-login" autocomplete="on">
+        <h2>เข้าสู่ระบบ</h2>
+        <p class="sub">ใช้อีเมลและรหัสผ่านของคุณ</p>
+        <label for="li-email">อีเมล</label>
+        <input id="li-email" type="email" autocomplete="username" placeholder="name@example.com" required />
+        <label for="li-pw">รหัสผ่าน</label>
+        <div class="pw">
+          <input id="li-pw" type="password" autocomplete="current-password" placeholder="อย่างน้อย 8 ตัวอักษร"
+            required />
+          <button type="button" data-eye="li-pw">แสดง</button>
+        </div>
+        <button class="primary" type="submit">เข้าสู่ระบบ</button>
+        <div class="msg" id="li-msg"></div>
+        <div class="links"><a data-go="forgot">ลืมรหัสผ่าน?</a><a data-go="signup">สมัครบัญชีใหม่</a></div>
       </form>
-      <div class="msg" id="nt-msg"></div>
-      <div class="links"><a id="nt-logout">ออกจากระบบ</a></div>
-    </div>
 
-    <form class="view" id="v-forgot">
-      <h2>ลืมรหัสผ่าน</h2>
-      <p class="sub">กรอกอีเมลของบัญชี ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ (ใช้ได้ 60 นาที)</p>
-      <label for="fg-email">อีเมล</label>
-      <input id="fg-email" type="email" autocomplete="email" required />
-      <button class="primary" type="submit">ส่งลิงก์รีเซ็ตรหัสผ่าน</button>
-      <div class="msg" id="fg-msg"></div>
-      <div class="links"><a data-go="login">กลับไปหน้าเข้าสู่ระบบ</a></div>
-    </form>
+      <form class="view" id="v-signup" autocomplete="on">
+        <div class="steps"><span class="on"></span><span></span></div>
+        <h2>สมัครบัญชีใหม่</h2>
+        <p class="sub">ขั้นที่ 1 จาก 2 — สร้างบัญชีและทีมของคุณ</p>
+        <label for="su-email">อีเมล</label>
+        <input id="su-email" type="email" autocomplete="email" required />
+        <div class="hint">หากได้รับคำเชิญเข้าทีม โปรดใช้อีเมลเดียวกับที่ระบุในคำเชิญ</div>
+        <label for="su-name">ชื่อผู้ใช้</label>
+        <input id="su-name" type="text" autocomplete="name" maxlength="100" required />
+        <label for="su-pw">รหัสผ่าน</label>
+        <div class="pw">
+          <input id="su-pw" type="password" autocomplete="new-password" minlength="8" required />
+          <button type="button" data-eye="su-pw">แสดง</button>
+        </div>
+        <div class="hint">อย่างน้อย 8 ตัวอักษร</div>
+        <label for="su-pw2">ยืนยันรหัสผ่าน</label>
+        <input id="su-pw2" type="password" autocomplete="new-password" minlength="8" required />
+        <label for="su-team">ชื่อทีม</label>
+        <input id="su-team" type="text" maxlength="150" placeholder="เช่น ทีมวิจัย SSVEP" />
+        <div class="hint">เว้นว่าง หากต้องการเข้าร่วมทีมที่เชิญคุณไว้ก่อนหน้า</div>
+        <button class="primary" type="submit">สร้างบัญชี</button>
+        <div class="msg" id="su-msg"></div>
+        <div class="links"><a data-go="login">มีบัญชีแล้ว? เข้าสู่ระบบ</a></div>
+      </form>
 
-    <form class="view" id="v-reset">
-      <h2>ตั้งรหัสผ่านใหม่</h2>
-      <p class="sub">ตั้งรหัสผ่านใหม่แล้วเข้าสู่ระบบอีกครั้ง (ทุกเครื่องที่เคยเข้าไว้จะออกจากระบบ)</p>
-      <label for="rs-pw">รหัสผ่านใหม่</label>
-      <div class="pw">
-        <input id="rs-pw" type="password" autocomplete="new-password" minlength="8" required />
-        <button type="button" data-eye="rs-pw">แสดง</button>
+      <form class="view" id="v-invite">
+        <div class="steps"><span class="on"></span><span class="on"></span></div>
+        <h2>เพิ่มสมาชิกในทีม</h2>
+        <p class="sub">ขั้นที่ 2 จาก 2 — กรอกอีเมลผู้ร่วมวิจัยเพื่อส่งคำเชิญ ระบบจะแสดงเมื่อเข้าสู่ระบบ
+          สามารถข้ามและเพิ่มภายหลังได้ที่ตั้งค่า</p>
+        <label>อีเมลสมาชิก</label>
+        <div class="invite-list only-one" id="iv-list"></div>
+        <div class="invite-footer">
+          <div class="invite-status" id="iv-status"></div>
+          <button type="button" class="invite-add-right" id="iv-add">+ เพิ่ม</button>
+        </div>
+        <button class="primary" type="submit">ส่งคำเชิญและเข้าสู่ระบบ</button>
+        <div class="msg" id="iv-msg"></div>
+        <div class="links"><a id="iv-skip">ข้าม — เข้าสู่ระบบเลย</a></div>
+      </form>
+
+      <div class="view" id="v-noteam">
+        <h2>เลือกทีม</h2>
+        <p class="sub" id="nt-sub">บัญชีของคุณยังไม่ได้อยู่ในทีมใด</p>
+        <div id="nt-invites"></div>
+        <form id="nt-create">
+          <label for="nt-name">หรือสร้างทีมใหม่</label>
+          <input id="nt-name" type="text" maxlength="150" placeholder="ชื่อทีม" required />
+          <button class="primary" type="submit">สร้างทีม</button>
+        </form>
+        <div class="msg" id="nt-msg"></div>
+        <div class="links"><a id="nt-logout">ออกจากระบบ</a></div>
       </div>
-      <label for="rs-pw2">ยืนยันรหัสผ่านใหม่</label>
-      <input id="rs-pw2" type="password" autocomplete="new-password" minlength="8" required />
-      <button class="primary" type="submit">บันทึกรหัสผ่านใหม่</button>
-      <div class="msg" id="rs-msg"></div>
-      <div class="links"><a data-go="login">กลับไปหน้าเข้าสู่ระบบ</a></div>
-    </form>
+
+      <form class="view" id="v-forgot">
+        <h2>ลืมรหัสผ่าน</h2>
+        <p class="sub">กรอกอีเมลของบัญชี ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ (ใช้ได้ 60 นาที)</p>
+        <label for="fg-email">อีเมล</label>
+        <input id="fg-email" type="email" autocomplete="email" required />
+        <button class="primary" type="submit">ส่งลิงก์รีเซ็ตรหัสผ่าน</button>
+        <div class="msg" id="fg-msg"></div>
+        <div class="links"><a data-go="login">กลับไปหน้าเข้าสู่ระบบ</a></div>
+      </form>
+
+      <form class="view" id="v-reset">
+        <h2>ตั้งรหัสผ่านใหม่</h2>
+        <p class="sub">ตั้งรหัสผ่านใหม่แล้วเข้าสู่ระบบอีกครั้ง ระบบจะออกจากระบบทุกอุปกรณ์ที่เคยใช้งานอยู่</p>
+        <label for="rs-pw">รหัสผ่านใหม่</label>
+        <div class="pw">
+          <input id="rs-pw" type="password" autocomplete="new-password" minlength="8" required />
+          <button type="button" data-eye="rs-pw">แสดง</button>
+        </div>
+        <label for="rs-pw2">ยืนยันรหัสผ่านใหม่</label>
+        <input id="rs-pw2" type="password" autocomplete="new-password" minlength="8" required />
+        <button class="primary" type="submit">บันทึกรหัสผ่านใหม่</button>
+        <div class="msg" id="rs-msg"></div>
+        <div class="links"><a data-go="login">กลับไปหน้าเข้าสู่ระบบ</a></div>
+      </form>
+    </div>
   </div>
-</div>
 
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const params = new URLSearchParams(location.search);
-  const resetToken = params.get("reset");
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const resetToken = params.get("reset");
 
-  $("btn-theme-toggle").addEventListener("click", () => {
-    const isDark = document.documentElement.classList.toggle("dark");
-    try { localStorage.setItem("ssvep_theme", isDark ? "dark" : "light"); } catch (e) {}
-  });
+      $("btn-theme-toggle").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem("ssvep_theme", isDark ? "dark" : "light"); } catch (e) { }
+      });
 
-  function show(name) {
-    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `v-${name}`));
-    document.querySelectorAll(".msg").forEach(m => { m.className = "msg"; m.textContent = ""; });
-    const first = document.querySelector(`#v-${name} input, #v-${name} textarea`);
-    if (first) setTimeout(() => first.focus(), 30);
-    if (name !== "reset" && resetToken) history.replaceState(null, "", "/login.html");
-  }
-  function msg(id, text, ok = false) { const m = $(id); m.className = `msg ${ok ? "ok" : "err"}`; m.textContent = text; }
+      // ---------------- Dynamic single-box email invite list ----------------
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const ivList = $("iv-list");
+      const ivStatus = $("iv-status");
 
-  const wantPreview = params.get("ui_preview") === "1";
-  let PREVIEW = false;
-  const MOCK_INV = [
-    { id: 21, team_name: "SSVEP Lab", invited_by: "Dr. Lead", invited_by_email: "lead@lab.ac.th" },
-    { id: 22, team_name: "Fatigue Pilot", invited_by: "Prof. Other", invited_by_email: "other@lab.ac.th" }
-  ];
+      function syncInviteRowControls() {
+        const rows = [...ivList.querySelectorAll(".invite-row")];
+        ivList.classList.toggle("only-one", rows.length <= 1);
+      }
 
-  function mockApi(path, body) {
-    const user = { email: (body && body.email) || "you@lab.ac.th", username: (body && body.username) || "ผู้ใช้ตัวอย่าง" };
-    if (path === "/api/auth/login") {
-      if ((body.password || "").length < 8) throw new Error("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
-      return { user, teams: [{ id: 1, name: "SSVEP Lab" }], current_team_id: 1, invitations: [] };
-    }
-    if (path === "/api/auth/signup") {
-      if ((body.password || "").length < 8) throw new Error("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
-      const hasTeam = Boolean((body.team_name || "").trim());
-      return { user, teams: hasTeam ? [{ id: 1, name: body.team_name }] : [], current_team_id: hasTeam ? 1 : null, invitations: hasTeam ? [] : MOCK_INV };
-    }
-    if (/\/invitations$/.test(path)) {
-      const invited = [], skipped = [];
-      (body.emails || []).forEach(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? invited.push(e) : skipped.push({ email: e, reason: "อีเมลไม่ถูกต้อง" }));
-      return { invited, skipped };
-    }
-    if (path === "/api/auth/forgot") return { ok: true, smtp_configured: false, message: "ถ้าอีเมลนี้มีบัญชีอยู่ ระบบได้ส่งลิงก์รีเซ็ตรหัสผ่านไปแล้ว" };
-    if (path === "/api/auth/reset") return { ok: true };
-    if (/\/decline$/.test(path)) return { user, teams: [], invitations: MOCK_INV.slice(1) };
-    return { ok: true, user, teams: [{ id: 1, name: "SSVEP Lab" }], invitations: [] };
-  }
+      function addInviteRow(value = "", focus = false) {
+        const row = document.createElement("div");
+        row.className = "invite-row";
 
-  function startPreview() {
-    PREVIEW = true;
-    document.body.style.paddingTop = "68px";
-    const bar = document.createElement("div");
-    bar.className = "preview-bar";
-    const views = [["login", "เข้าสู่ระบบ"], ["signup", "สมัคร"], ["invite", "เพิ่มสมาชิก"], ["noteam", "เลือกทีม"], ["forgot", "ลืมรหัส"], ["reset", "ตั้งรหัสใหม่"]];
-    bar.innerHTML = `<span style="padding:2px 4px">ตัวอย่าง UI:</span>` + views.map(([v, t]) =>
-      `<button type="button" data-pv="${v}">${t}</button>`).join("");
-    document.body.appendChild(bar);
-    bar.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => {
-      if (b.dataset.pv === "noteam") renderNoTeam({ user: { email: "you@lab.ac.th" }, invitations: MOCK_INV });
-      else { if (b.dataset.pv === "invite") signupMe = { current_team_id: 1 }; show(b.dataset.pv); }
-    });
-    const v = params.get("view");
-    if (v === "noteam") renderNoTeam({ user: { email: "you@lab.ac.th" }, invitations: MOCK_INV });
-    else show(views.some(x => x[0] === v) ? v : "login");
-  }
+        const input = document.createElement("input");
+        input.type = "email";
+        input.placeholder = "member@example.com";
+        input.autocomplete = "email";
+        input.value = value;
+        input.addEventListener("input", validateInviteRows);
+        input.addEventListener("blur", validateInviteRows);
 
-  async function api(path, body, method = "POST") {
-    if (PREVIEW) { await new Promise(r => setTimeout(r, 150)); return mockApi(path, body); }
-    const res = await fetch(path, {
-      method, credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body)
-    });
-    let data = {};
-    try { data = await res.json(); } catch (e) {}
-    if (!res.ok) {
-      const d = data.detail;
-      throw new Error(Array.isArray(d) ? "ข้อมูลไม่ครบหรือรูปแบบไม่ถูกต้อง" : (d || `เกิดข้อผิดพลาด (${res.status})`));
-    }
-    return data;
-  }
-
-  async function busy(form, fn) {
-    const btn = form.querySelector("button.primary");
-    if (btn) btn.disabled = true;
-    try { await fn(); } finally { if (btn) btn.disabled = false; }
-  }
-
-  const goApp = () => {
-    if (PREVIEW) {
-      try { sessionStorage.setItem("ssvep_preview_logged_in", "1"); } catch (e) {}
-      location.href = "/?ui_preview=1";
-      return;
-    }
-    location.href = "/";
-  };
-
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", () => show(a.dataset.go)));
-  document.querySelectorAll("[data-eye]").forEach(b => b.addEventListener("click", () => {
-    const i = $(b.dataset.eye);
-    const vis = i.type === "password";
-    i.type = vis ? "text" : "password";
-    b.textContent = vis ? "ซ่อน" : "แสดง";
-  }));
-
-  function afterAuth(me) {
-    if (me.teams && me.teams.length) return goApp();
-    renderNoTeam(me);
-  }
-
-  function renderNoTeam(me) {
-    show("noteam");
-    const invs = me.invitations || [];
-    $("nt-sub").textContent = invs.length
-      ? `มีคำเชิญเข้าทีม ${invs.length} รายการสำหรับ ${me.user.email}`
-      : `บัญชี ${me.user.email} ยังไม่ได้อยู่ในทีมใด — สร้างทีมใหม่ หรือให้สมาชิกทีมเชิญอีเมลนี้`;
-    $("nt-invites").innerHTML = invs.map(i => `<div class="inv"><div><b>${esc(i.team_name)}</b><small>เชิญโดย ${esc(i.invited_by)} (${esc(i.invited_by_email)})</small></div>
-      <div class="btns"><button class="ghost" data-acc="${i.id}">ตอบรับ</button><button class="ghost" data-dec="${i.id}">ปฏิเสธ</button></div></div>`).join("");
-    $("nt-invites").querySelectorAll("[data-acc]").forEach(b => b.onclick = async () => {
-      try { await api(`/api/invitations/${b.dataset.acc}/accept`); goApp(); } catch (e) { msg("nt-msg", e.message); }
-    });
-    $("nt-invites").querySelectorAll("[data-dec]").forEach(b => b.onclick = async () => {
-      try { renderNoTeam(await api(`/api/invitations/${b.dataset.dec}/decline`)); } catch (e) { msg("nt-msg", e.message); }
-    });
-  }
-
-  $("v-login").addEventListener("submit", e => {
-    e.preventDefault();
-    busy(e.target, async () => {
-      try { afterAuth(await api("/api/auth/login", { email: $("li-email").value, password: $("li-pw").value })); }
-      catch (err) { msg("li-msg", err.message); }
-    });
-  });
-
-  let signupMe = null;
-  $("v-signup").addEventListener("submit", e => {
-    e.preventDefault();
-    if ($("su-pw").value !== $("su-pw2").value) return msg("su-msg", "รหัสผ่านทั้งสองช่องไม่ตรงกัน");
-    busy(e.target, async () => {
-      try {
-        signupMe = await api("/api/auth/signup", {
-          email: $("su-email").value, username: $("su-name").value,
-          password: $("su-pw").value, team_name: $("su-team").value
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "invite-remove";
+        removeBtn.title = "ลบช่องนี้";
+        removeBtn.setAttribute("aria-label", "ลบช่องอีเมล");
+        removeBtn.textContent = "×";
+        removeBtn.addEventListener("click", () => {
+          if (ivList.children.length > 1) row.remove();
+          syncInviteRowControls();
+          validateInviteRows();
         });
-        if (signupMe.teams && signupMe.teams.length) show("invite");
-        else afterAuth(signupMe);
-      } catch (err) { msg("su-msg", err.message); }
-    });
-  });
 
-  $("v-invite").addEventListener("submit", e => {
-    e.preventDefault();
-    const emails = $("iv-emails").value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
-    if (!emails.length) return goApp();
-    busy(e.target, async () => {
-      try {
-        const r = await api(`/api/teams/${signupMe.current_team_id}/invitations`, { emails });
-        if (r.skipped && r.skipped.length) {
-          msg("iv-msg", `เชิญแล้ว ${r.invited.length} คน • ข้าม: ` + r.skipped.map(x => `${x.email} (${x.reason})`).join(", ") + " — กดข้ามเพื่อเข้าสู่ระบบ", Boolean(r.invited.length));
-          $("iv-emails").value = "";
-        } else goApp();
-      } catch (err) { msg("iv-msg", err.message); }
-    });
-  });
-  $("iv-skip").addEventListener("click", goApp);
+        row.append(input, removeBtn);
+        ivList.appendChild(row);
+        syncInviteRowControls();
+        validateInviteRows();
+        if (focus) input.focus();
+      }
 
-  $("nt-create").addEventListener("submit", e => {
-    e.preventDefault();
-    busy(e.target, async () => {
-      try { await api("/api/teams", { name: $("nt-name").value }); goApp(); } catch (err) { msg("nt-msg", err.message); }
-    });
-  });
-  $("nt-logout").addEventListener("click", async () => { try { await api("/api/auth/logout"); } catch (e) {} show("login"); });
+      function validateInviteRows() {
+        const inputs = [...ivList.querySelectorAll(".invite-row input")];
+        const seen = new Map();
+        const valid = [];
+        let invalidCount = 0;
+        let dupCount = 0;
 
-  $("v-forgot").addEventListener("submit", e => {
-    e.preventDefault();
-    busy(e.target, async () => {
-      try {
-        const r = await api("/api/auth/forgot", { email: $("fg-email").value });
-        msg("fg-msg", r.message + (r.smtp_configured ? "" : " (เครื่องนี้ยังไม่ได้ตั้งค่าอีเมล SMTP — ผู้ดูแลระบบดูลิงก์ได้ที่หน้าต่าง console ของ server)"), true);
-      } catch (err) { msg("fg-msg", err.message); }
-    });
-  });
+        inputs.forEach(inp => {
+          inp.classList.remove("is-invalid", "is-valid");
+          const raw = inp.value.trim().toLowerCase();
+          if (!raw) return;
+          if (!EMAIL_RE.test(raw)) {
+            inp.classList.add("is-invalid");
+            invalidCount++;
+            return;
+          }
+          if (seen.has(raw)) {
+            inp.classList.add("is-invalid");
+            seen.get(raw).classList.add("is-invalid");
+            dupCount++;
+            return;
+          }
+          seen.set(raw, inp);
+          inp.classList.add("is-valid");
+          valid.push(raw);
+        });
 
-  $("v-reset").addEventListener("submit", e => {
-    e.preventDefault();
-    if ($("rs-pw").value !== $("rs-pw2").value) return msg("rs-msg", "รหัสผ่านทั้งสองช่องไม่ตรงกัน");
-    busy(e.target, async () => {
-      try {
-        await api("/api/auth/reset", { token: resetToken, password: $("rs-pw").value });
-        show("login"); msg("li-msg", "ตั้งรหัสผ่านใหม่แล้ว เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย", true);
-      } catch (err) { msg("rs-msg", err.message); }
-    });
-  });
+        if (invalidCount || dupCount) {
+          const parts = [];
+          if (invalidCount) parts.push(`รูปแบบไม่ถูกต้อง ${invalidCount} ช่อง`);
+          if (dupCount) parts.push(`อีเมลซ้ำ ${dupCount} ช่อง`);
+          ivStatus.className = "invite-status err";
+          ivStatus.textContent = parts.join(" • ");
+          return { ok: false, emails: valid };
+        }
+        ivStatus.className = valid.length ? "invite-status ok" : "invite-status";
+        ivStatus.textContent = valid.length ? `พร้อมเชิญ ${valid.length} คน` : "";
+        return { ok: true, emails: valid };
+      }
 
-  if (resetToken) { show("reset"); return; }
-  if (wantPreview && location.protocol === "file:") { startPreview(); return; }
-  fetch("/api/auth/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(me => {
-    if (me && me.auth_disabled && wantPreview) { startPreview(); return; }
-    if (me && me.auth_disabled) { location.href = "/"; return; }
-    if (me) afterAuth(me); else show("login");
-  }).catch(() => show("login"));
-})();
-</script>
+      function resetInviteRows() {
+        ivList.innerHTML = "";
+        addInviteRow("", false);
+      }
+
+      $("iv-add").addEventListener("click", () => addInviteRow("", true));
+      resetInviteRows();
+
+      function show(name) {
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `v-${name}`));
+        document.querySelectorAll(".msg").forEach(m => { m.className = "msg"; m.textContent = ""; });
+        const first = document.querySelector(`#v-${name} input, #v-${name} textarea`);
+        if (first) setTimeout(() => first.focus(), 30);
+        if (name !== "reset" && resetToken) history.replaceState(null, "", "/login.html");
+      }
+      function msg(id, text, ok = false) { const m = $(id); m.className = `msg ${ok ? "ok" : "err"}`; m.textContent = text; }
+
+      const wantPreview = params.get("ui_preview") === "1";
+      let PREVIEW = false;
+      const MOCK_INV = [
+        { id: 21, team_name: "SSVEP Lab", invited_by: "Dr. Lead", invited_by_email: "lead@lab.ac.th" },
+        { id: 22, team_name: "Fatigue Pilot", invited_by: "Prof. Other", invited_by_email: "other@lab.ac.th" }
+      ];
+
+      function mockApi(path, body) {
+        const user = { email: (body && body.email) || "you@lab.ac.th", username: (body && body.username) || "ผู้ใช้ตัวอย่าง" };
+        if (path === "/api/auth/login") {
+          if ((body.password || "").length < 8) throw new Error("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+          return { user, teams: [{ id: 1, name: "SSVEP Lab" }], current_team_id: 1, invitations: [] };
+        }
+        if (path === "/api/auth/signup") {
+          if ((body.password || "").length < 8) throw new Error("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
+          const hasTeam = Boolean((body.team_name || "").trim());
+          return { user, teams: hasTeam ? [{ id: 1, name: body.team_name }] : [], current_team_id: hasTeam ? 1 : null, invitations: hasTeam ? [] : MOCK_INV };
+        }
+        if (/\/invitations$/.test(path)) {
+          const invited = [], skipped = [];
+          (body.emails || []).forEach(e => EMAIL_RE.test(e) ? invited.push(e) : skipped.push({ email: e, reason: "อีเมลไม่ถูกต้อง" }));
+          return { invited, skipped };
+        }
+        if (path === "/api/auth/forgot") return { ok: true, smtp_configured: false, message: "ถ้าอีเมลนี้มีบัญชีอยู่ ระบบได้ส่งลิงก์รีเซ็ตรหัสผ่านไปแล้ว" };
+        if (path === "/api/auth/reset") return { ok: true };
+        if (/\/decline$/.test(path)) return { user, teams: [], invitations: MOCK_INV.slice(1) };
+        return { ok: true, user, teams: [{ id: 1, name: "SSVEP Lab" }], invitations: [] };
+      }
+
+      function startPreview() {
+        PREVIEW = true;
+        document.body.style.paddingTop = "68px";
+        const bar = document.createElement("div");
+        bar.className = "preview-bar";
+        const views = [["login", "เข้าสู่ระบบ"], ["signup", "สมัคร"], ["invite", "เพิ่มสมาชิก"], ["noteam", "เลือกทีม"], ["forgot", "ลืมรหัส"], ["reset", "ตั้งรหัสใหม่"]];
+        bar.innerHTML = `<span style="padding:2px 4px">ตัวอย่าง UI:</span>` + views.map(([v, t]) =>
+          `<button type="button" data-pv="${v}">${t}</button>`).join("");
+        document.body.appendChild(bar);
+        bar.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => {
+          if (b.dataset.pv === "noteam") renderNoTeam({ user: { email: "you@lab.ac.th" }, invitations: MOCK_INV });
+          else { if (b.dataset.pv === "invite") { signupMe = { current_team_id: 1 }; resetInviteRows(); } show(b.dataset.pv); }
+        });
+        const v = params.get("view");
+        if (v === "noteam") renderNoTeam({ user: { email: "you@lab.ac.th" }, invitations: MOCK_INV });
+        else show(views.some(x => x[0] === v) ? v : "login");
+      }
+
+      async function api(path, body, method = "POST") {
+        if (PREVIEW) { await new Promise(r => setTimeout(r, 150)); return mockApi(path, body); }
+        const res = await fetch(path, {
+          method, credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: body === undefined ? undefined : JSON.stringify(body)
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) { }
+        if (!res.ok) {
+          const d = data.detail;
+          throw new Error(Array.isArray(d) ? "ข้อมูลไม่ครบหรือรูปแบบไม่ถูกต้อง" : (d || `เกิดข้อผิดพลาด (${res.status})`));
+        }
+        return data;
+      }
+
+      async function busy(form, fn) {
+        const btn = form.querySelector("button.primary");
+        if (btn) btn.disabled = true;
+        try { await fn(); } finally { if (btn) btn.disabled = false; }
+      }
+
+      const goApp = () => {
+        if (PREVIEW) {
+          try { sessionStorage.setItem("ssvep_preview_logged_in", "1"); } catch (e) { }
+          location.href = "/?ui_preview=1";
+          return;
+        }
+        location.href = "/";
+      };
+
+      const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", () => show(a.dataset.go)));
+      document.querySelectorAll("[data-eye]").forEach(b => b.addEventListener("click", () => {
+        const i = $(b.dataset.eye);
+        const vis = i.type === "password";
+        i.type = vis ? "text" : "password";
+        b.textContent = vis ? "ซ่อน" : "แสดง";
+      }));
+
+      function afterAuth(me) {
+        if (me.teams && me.teams.length) return goApp();
+        renderNoTeam(me);
+      }
+
+      function renderNoTeam(me) {
+        show("noteam");
+        const invs = me.invitations || [];
+        $("nt-sub").textContent = invs.length
+          ? `มีคำเชิญเข้าทีม ${invs.length} รายการสำหรับ ${me.user.email}`
+          : `บัญชี ${me.user.email} ยังไม่ได้อยู่ในทีมใด — สร้างทีมใหม่ หรือให้สมาชิกทีมเชิญอีเมลนี้`;
+        $("nt-invites").innerHTML = invs.map(i => `<div class="inv"><div><b>${esc(i.team_name)}</b><small>เชิญโดย ${esc(i.invited_by)} (${esc(i.invited_by_email)})</small></div>
+      <div class="btns"><button class="ghost" data-acc="${i.id}">ตอบรับ</button><button class="ghost" data-dec="${i.id}">ปฏิเสธ</button></div></div>`).join("");
+        $("nt-invites").querySelectorAll("[data-acc]").forEach(b => b.onclick = async () => {
+          try { await api(`/api/invitations/${b.dataset.acc}/accept`); goApp(); } catch (e) { msg("nt-msg", e.message); }
+        });
+        $("nt-invites").querySelectorAll("[data-dec]").forEach(b => b.onclick = async () => {
+          try { renderNoTeam(await api(`/api/invitations/${b.dataset.dec}/decline`)); } catch (e) { msg("nt-msg", e.message); }
+        });
+      }
+
+      $("v-login").addEventListener("submit", e => {
+        e.preventDefault();
+        busy(e.target, async () => {
+          try { afterAuth(await api("/api/auth/login", { email: $("li-email").value, password: $("li-pw").value })); }
+          catch (err) { msg("li-msg", err.message); }
+        });
+      });
+
+      let signupMe = null;
+      $("v-signup").addEventListener("submit", e => {
+        e.preventDefault();
+        if ($("su-pw").value !== $("su-pw2").value) return msg("su-msg", "รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+        busy(e.target, async () => {
+          try {
+            signupMe = await api("/api/auth/signup", {
+              email: $("su-email").value, username: $("su-name").value,
+              password: $("su-pw").value, team_name: $("su-team").value
+            });
+            if (signupMe.teams && signupMe.teams.length) { resetInviteRows(); show("invite"); }
+            else afterAuth(signupMe);
+          } catch (err) { msg("su-msg", err.message); }
+        });
+      });
+
+      $("v-invite").addEventListener("submit", e => {
+        e.preventDefault();
+        const check = validateInviteRows();
+        if (!check.ok) return msg("iv-msg", "กรุณาแก้ไขช่องอีเมลที่ไม่ถูกต้องหรือซ้ำกันก่อนส่ง");
+        if (!check.emails.length) return goApp();
+        busy(e.target, async () => {
+          try {
+            const r = await api(`/api/teams/${signupMe.current_team_id}/invitations`, { emails: check.emails });
+            if (r.skipped && r.skipped.length) {
+              msg("iv-msg", `เชิญแล้ว ${r.invited.length} คน • ข้าม: ` + r.skipped.map(x => `${x.email} (${x.reason})`).join(", ") + " — กดข้ามเพื่อเข้าสู่ระบบ", Boolean(r.invited.length));
+              resetInviteRows();
+            } else goApp();
+          } catch (err) { msg("iv-msg", err.message); }
+        });
+      });
+      $("iv-skip").addEventListener("click", goApp);
+
+      $("nt-create").addEventListener("submit", e => {
+        e.preventDefault();
+        busy(e.target, async () => {
+          try { await api("/api/teams", { name: $("nt-name").value }); goApp(); } catch (err) { msg("nt-msg", err.message); }
+        });
+      });
+      $("nt-logout").addEventListener("click", async () => { try { await api("/api/auth/logout"); } catch (e) { } show("login"); });
+
+      $("v-forgot").addEventListener("submit", e => {
+        e.preventDefault();
+        busy(e.target, async () => {
+          try {
+            const r = await api("/api/auth/forgot", { email: $("fg-email").value });
+            msg("fg-msg", r.message + (r.smtp_configured ? "" : " (เครื่องนี้ยังไม่ได้ตั้งค่าอีเมล SMTP — ผู้ดูแลระบบดูลิงก์ได้ที่หน้าต่าง console ของ server)"), true);
+          } catch (err) { msg("fg-msg", err.message); }
+        });
+      });
+
+      $("v-reset").addEventListener("submit", e => {
+        e.preventDefault();
+        if ($("rs-pw").value !== $("rs-pw2").value) return msg("rs-msg", "รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+        busy(e.target, async () => {
+          try {
+            await api("/api/auth/reset", { token: resetToken, password: $("rs-pw").value });
+            show("login"); msg("li-msg", "ตั้งรหัสผ่านใหม่แล้ว เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย", true);
+          } catch (err) { msg("rs-msg", err.message); }
+        });
+      });
+
+      if (resetToken) { show("reset"); return; }
+      if (wantPreview && location.protocol === "file:") { startPreview(); return; }
+      fetch("/api/auth/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(me => {
+        if (me && me.auth_disabled && wantPreview) { startPreview(); return; }
+        if (me && me.auth_disabled) { location.href = "/"; return; }
+        if (me) afterAuth(me); else show("login");
+      }).catch(() => show("login"));
+    })();
+  </script>
 </body>
+
 </html>
