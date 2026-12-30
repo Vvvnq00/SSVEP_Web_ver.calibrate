@@ -155,7 +155,7 @@ const ITRDashboard = (() => {
                 <div class="lg:col-span-5 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3.5 bg-white dark:bg-zinc-900/70 flex flex-col">
                     <div class="mb-2">
                         <h4 class="text-xs font-extrabold uppercase tracking-wide text-[#14283f] dark:text-zinc-200">Feedback Comparison</h4>
-                        <p class="text-[11px] text-slate-500 dark:text-zinc-400">เปรียบเทียบค่า ITR ระหว่าง With / Without Feedback</p>
+                        <p class="text-[11px] text-slate-500 dark:text-zinc-400">เปรียบเทียบค่า ITR ระหว่างรับฟีดแบ๊กและไม่รับฟีดแบ๊ก</p>
                     </div>
                     <div id="itr-feedback-compare-${prefix}" class="space-y-2.5 flex-1 flex flex-col justify-center"></div>
                 </div>
@@ -177,7 +177,7 @@ const ITRDashboard = (() => {
         const timeline = ITRCalculator.computeCumulativeTimeline(logs, N);
         const cm = ITRCalculator.computeConfusionMatrix(logs);
 
-        const fbText = state.subject?.receiveFeedback === false ? "Without Feedback" : "With Feedback";
+        const fbText = state.subject?.receiveFeedback === false ? "ไม่รับฟีดแบ๊ก" : "รับฟีดแบ๊ก";
         const totalTargetTrials = Number(document.getElementById("total-trials-input")?.value) || 60;
         const currentBlockTrials = (state.currentBlockLogs || []).length;
 

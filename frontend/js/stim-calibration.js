@@ -445,7 +445,7 @@ const StimCalibration = (() => {
                 ? `ปรับ δ = ${(d * 100).toFixed(1)}% แล้ว • Best Stim ของคนอื่นเปลี่ยน: ${pids.join(", ")}`
                 : `ปรับ δ = ${(d * 100).toFixed(1)}% แล้ว (ใช้ทั้งไฟล์)`);
         } catch (err) {
-            showToastSafe("บันทึกค่า δ ไปยัง backend ไม่สำเร็จ");
+            showToastSafe("บันทึกค่า δ ไม่สำเร็จ");
         }
         renderStatusChips();
     }
@@ -589,7 +589,7 @@ const StimCalibration = (() => {
 
     function setIdleRender() {
         if (typeof currentRenderState === "undefined") return;
-        // ในแท็บ Stim Calibration จอผู้ทดสอบแสดงหน้าพร้อม Calibrate / แท็บอื่นแสดงหน้าพร้อมกระตุ้นจริง
+        // ในแท็บ Stim Calibration จออาสาสมัครแสดงหน้าพร้อม Calibrate / แท็บอื่นแสดงหน้าพร้อมกระตุ้นจริง
         const onCalibTab = typeof Stage2Tabs !== "undefined" && Stage2Tabs.getCurrent && Stage2Tabs.getCurrent() === "stimcal";
         currentRenderState = onCalibTab
             ? { phase: "CALIB_IDLE", isRunning: false, calibMode: true }
@@ -641,7 +641,7 @@ const StimCalibration = (() => {
             setBadge(`Calib Tr${t.TrID} ${t.Stim_Frequency} Hz`);
             if (elapsed >= STIM_SEC) {
                 expectedResults[t.TrID] = true;
-                // ข้อ 12: ผลจังหวะเฟรมของจอผู้ทดสอบ (refresh จริง / เฟรมตก / ความถี่ที่แสดงจริง) -> แนบเข้า trial
+                // ข้อ 12: ผลจังหวะเฟรมของจออาสาสมัคร (refresh จริง / เฟรมตก / ความถี่ที่แสดงจริง) -> แนบเข้า trial
                 if (window.FrameTimingSink) FrameTimingSink.attach("calib", `calib_${t.TrID}_${run.phaseStart}`, t, () => scheduleSave());
                 sendOnce(`STIME_${t.TrID}_${run.phaseStart}`, {
                     is_running: true, phase: "CALIB_STIM_END", tr_id: t.TrID, stim_id: t.StimID, freq_type: t.Freq_type,
@@ -675,7 +675,7 @@ const StimCalibration = (() => {
         } else if (run.phase === "RATING") {
             currentRenderState = { phase: "CALIB_RATING", isRunning: true, calibMode: true };
             const t = trialById(run.queue[run.pos]);
-            if (phaseLabel) phaseLabel.textContent = `Trial ${t.TrID} • รอผู้ทดสอบให้คะแนนความชอบ (1–5)`;
+            if (phaseLabel) phaseLabel.textContent = `Trial ${t.TrID} • รออาสาสมัครให้คะแนนความชอบ (1–5)`;
             setBadge(`Calib Tr${t.TrID} ให้คะแนน`);
         }
         const cap = document.getElementById("stimcal-preview-caption");
@@ -726,7 +726,6 @@ const StimCalibration = (() => {
         wrap.setAttribute("style", `position:fixed;inset:0;z-index:2147483000;background:${c.back};display:flex;align-items:center;justify-content:center;font-family:'Noto Sans Thai',sans-serif;`);
         wrap.innerHTML = `
             <div style="background:${c.card};border:1.5px solid ${c.border};border-radius:22px;padding:30px 34px;max-width:760px;width:92%;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center;">
-                <div style="font-size:13px;font-weight:700;letter-spacing:.12em;color:#0d9488;">STIMULUS PREFERENCE</div>
                 <div style="font-size:26px;font-weight:800;color:${c.title};margin-top:6px;">คุณชอบตัวกระตุ้นที่เพิ่งดูมากน้อยเพียงใด?</div>
                 <div style="font-size:15px;color:${c.sub};margin-top:6px;">เลือกคะแนน 1–5 (คลิก หรือกดปุ่มตัวเลข 1–5 บนคีย์บอร์ด)</div>
                 <div id="calib-rating-warn" style="display:none;margin-top:14px;padding:8px 12px;border-radius:12px;background:#fef2f2;border:1.5px solid #fca5a5;color:#b91c1c;font-size:15px;font-weight:700;"></div>
@@ -738,7 +737,7 @@ const StimCalibration = (() => {
                         </button>`).join("")}
                 </div>
             </div>`;
-        // ถ้ามีองค์ประกอบเต็มจออยู่ (เช่น มุมมองผู้ทดสอบเต็มจอในหน้าหลัก) ต้องใส่กล่องไว้ข้างใน จึงจะมองเห็น
+        // ถ้ามีองค์ประกอบเต็มจออยู่ (เช่น มุมมองอาสาสมัครเต็มจอในหน้าหลัก) ต้องใส่กล่องไว้ข้างใน จึงจะมองเห็น
         const fsEl = doc.fullscreenElement;
         (fsEl && fsEl !== doc.documentElement ? fsEl : doc.body).appendChild(wrap);
         const t0 = performance.now();
@@ -781,7 +780,7 @@ const StimCalibration = (() => {
         };
     }
     let operatorRatingHandler = null;
-    // มุมมองผู้ทดสอบเต็มจอในหน้าหลัก (กรณีใช้จอเดียว) — กด Spacebar เพื่อเริ่ม Calibrate
+    // มุมมองอาสาสมัครเต็มจอในหน้าหลัก (กรณีใช้จอเดียว) — กด Spacebar เพื่อเริ่ม Calibrate
     function openPOV() {
         if (!run) setIdleRender();
         if (typeof openUserPOVFullscreen === "function") openUserPOVFullscreen();
@@ -939,13 +938,13 @@ const StimCalibration = (() => {
             dirty: ["รอบันทึก...", "bg-slate-50 text-slate-600 border-slate-200"],
             saving: ["กำลังบันทึก...", "bg-sky-50 text-sky-700 border-sky-200"],
             saved: ["บันทึกแล้ว", "bg-emerald-50 text-emerald-700 border-emerald-200"],
-            error: ["บันทึกไม่สำเร็จ (ติดต่อ backend ไม่ได้)", "bg-rose-50 text-rose-700 border-rose-200"]
+            error: ["บันทึกไม่สำเร็จ", "bg-rose-50 text-rose-700 border-rose-200"]
         };
         const sv = saveMap[s.saveState] || saveMap.idle;
         let excel = ["Excel: —", "bg-slate-50 text-slate-500 border-slate-200", ""];
         if (s.excel && s.excel.state === "writing") excel = ["Excel กำลังอัปเดต...", "bg-sky-50 text-sky-700 border-sky-200", s.excel.path || ""];
         else if (s.excel && s.excel.state === "saved") excel = [`Excel อัปเดต ${String(s.excel.saved_at || "").slice(11, 19)}`, "bg-emerald-50 text-emerald-700 border-emerald-200", s.excel.path || ""];
-        else if (s.excel && (s.excel.state === "pending" || s.excel.state === "error")) excel = ["Excel รอเขียน (ไฟล์เปิดค้าง)", "bg-amber-50 text-amber-800 border-amber-300", s.excel.message || ""];
+        else if (s.excel && (s.excel.state === "pending" || s.excel.state === "error")) excel = ["Excel รอเขียน (กรุณาปิดไฟล์ที่เปิดอยู่)", "bg-amber-50 text-amber-800 border-amber-300", s.excel.message || ""];
         const chip = ([t, cls, title = ""]) => `<span title="${esc(title)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${cls}">${esc(t)}</span>`;
         el.innerHTML = [
             chip([`${doneCount()} / 30 Trials`, "bg-[#edf7f7] text-[#076875] border-[#d9eded]"]),
@@ -953,7 +952,7 @@ const StimCalibration = (() => {
         ].join("");
     }
 
-    // ---------------------------------------------------- จอจำลองผู้ทดสอบ (ในแท็บ Stim Calibration)
+    // ---------------------------------------------------- จอจำลองอาสาสมัคร (ในแท็บ Stim Calibration)
     function renderPreview() {
         const cv = document.getElementById("stimcal-preview-canvas");
         if (!cv || typeof StimulusEngine === "undefined" || !cv.isConnected) return;
@@ -971,8 +970,8 @@ const StimCalibration = (() => {
         return `
             <div class="rounded-xl border border-[#e2e8f0] dark:border-[#2f3336] bg-[#f8fafc] dark:bg-[#16181c] p-3 flex flex-col gap-2 h-full">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-[#334155] dark:text-[#e7e9ea]">ภาพจำลองจอผู้ทดสอบ</span>
-                    <button type="button" onclick="StimCalibration.openPOV()" title="แสดงจอผู้ทดสอบเต็มจอ แล้วกด Spacebar เพื่อเริ่ม Calibrate"
+                    <span class="text-xs font-bold text-[#334155] dark:text-[#e7e9ea]">ภาพจำลองจออาสาสมัคร</span>
+                    <button type="button" onclick="StimCalibration.openPOV()" title="แสดงจออาสาสมัครเต็มจอ แล้วกด Spacebar เพื่อเริ่ม Calibrate"
                         class="text-[11px] font-bold text-[#076875] dark:text-[#67d4c9] hover:underline cursor-pointer">เปิดจอที่ 2 ↗</button>
                 </div>
                 <div class="relative w-full rounded-lg overflow-hidden border border-slate-300 dark:border-[#2f3336]" style="aspect-ratio: 16 / 9; background:#808080;">
@@ -1178,7 +1177,7 @@ const StimCalibration = (() => {
                         </div>
                         <div>
                             <h2 class="text-base font-bold text-[#14283f]">สัญญาณคลื่นไฟฟ้าสมอง (Unicorn Core 4)</h2>
-                            <p class="text-xs font-medium text-slate-600 mt-0.5">ตรวจสอบเสถียรภาพอิเล็กโทรดและคลื่น SSVEP แบบเรียลไทม์ (Pz, O1, O2 • 4–45 Hz)</p>
+                            <p class="text-xs font-medium text-slate-600 mt-0.5">ตรวจสอบเสถียรภาพอิเล็กโทรดและคลื่น SSVEP แบบเรียลไทม์ </p>
                         </div>
                     </div>
                     <div id="stimcal-eeg-quality" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-mono text-xs font-bold transition-colors">

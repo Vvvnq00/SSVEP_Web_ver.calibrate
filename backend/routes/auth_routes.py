@@ -1,8 +1,10 @@
 """
 routes/auth_routes.py — สมัคร / เข้าระบบ / ลืมรหัสผ่าน / บัญชี / ทีม / คำเชิญ
 
-สิทธิ์: สมาชิกทุกคนในทีมใช้งานและจัดการได้เท่ากับเจ้าของ (เพิ่ม/ลบสมาชิก, เชิญ, เปลี่ยนชื่อทีม)
-ยกเว้น "เจ้าของทีม" ที่ไม่มีใครลบออกจากทีมได้ (และเจ้าของออกจากทีมเองไม่ได้)
+สิทธิ์: เจ้าของทีมเท่านั้นที่จัดการทีมได้ (เพิ่ม/ลบสมาชิก, เชิญ/ยกเลิกคำเชิญ, เปลี่ยนชื่อทีม)
+ถ้าเจ้าของเปิด allow_member_manage สมาชิกทั่วไปทำได้ด้วย — แต่ไม่มีใครลบ "เจ้าของทีม" ออกได้ (เจ้าของลบตัวเองก็ไม่ได้)
+เฉพาะเจ้าของ: ตั้งค่า allow_member_manage, โอนสิทธิ์เจ้าของ, ลบทีม
+ลบบัญชี/ลบทีม = Soft Delete (users.is_active = 0, teams.deleted_at) ข้อมูลเดิมในตารางอื่นและไฟล์ยังอยู่ครบ
 คำเชิญ: แจ้งในระบบ (ผู้ถูกเชิญเห็นแถบคำเชิญหลังเข้าระบบด้วยอีเมลนั้น — ยังไม่มีบัญชีก็สมัครด้วยอีเมลนั้นได้)
 """
 from __future__ import annotations
@@ -71,6 +73,46 @@ def _require_member(s, team_id: int, uid: int) -> Team:
     return team
 
 
+def _can_manage(team: Team, uid: int) -> bool:
+    return team.owner_id == uid or bool(team.allow_member_manage)
+
+
+def _require_manager(s, team_id: int, uid: int) -> Team:
+    team = _require_member(s, team_id, uid)
+    if not _can_manage(team, uid):
+        _bad("เฉพาะเจ้าของทีมเท่านั้นที่จัดการทีมได้ (เจ้าของยังไม่ได้อนุญาตให้สมาชิกจัดการทีม)", 403)
+    return team
+
+
+def _require_owner(s, team_id: int, uid: int) -> Team:
+    team = _require_member(s, team_id, uid)
+    if team.owner_id != uid:
+        _bad("เฉพาะเจ้าของทีมเท่านั้นที่ทำรายการนี้ได้", 403)
+    return team
+
+
+def _active_members(s, team_id: int):
+    """สมาชิกที่บัญชียังใช้งานอยู่ (is_active = 1)"""
+    return list(s.execute(select(Membership).join(User, User.id == Membership.user_id).where(
+        Membership.team_id == team_id, User.is_active.is_(True)).order_by(Membership.id)).scalars())
+
+
+def _soft_delete_team(s, team: Team):
+    team.deleted_at = now()
+    for inv in s.execute(select(Invitation).where(Invitation.team_id == team.id,
+                                                  Invitation.status == "pending")).scalars():
+        inv.status, inv.responded_at = "cancelled", now()
+
+
+def _new_team(s, name: str, uid: int) -> Team:
+    t = Team(name=name, owner_id=uid)
+    s.add(t)
+    s.flush()
+    s.add(Membership(team_id=t.id, user_id=uid, role="owner", added_by=uid))
+    s.flush()
+    return t
+
+
 def _invite_emails(s, team: Team, emails: List[str], inviter_id: int):
     """คืน (เชิญแล้ว, ข้าม[(อีเมล, เหตุผล)])"""
     done, skipped = [], []
@@ -104,10 +146,12 @@ def _invite_emails(s, team: Team, emails: List[str], inviter_id: int):
 def _me_payload(s, uid: int, team_id: Optional[int]):
     user = s.get(User, uid)
     teams = []
-    for m in s.execute(select(Membership).where(Membership.user_id == uid).order_by(Membership.id)).scalars():
-        t = m.team
-        n = s.execute(select(func.count(Membership.id)).where(Membership.team_id == t.id)).scalar()
-        teams.append({"id": t.id, "name": t.name, "is_owner": t.owner_id == uid, "members": n})
+    for tid in auth.active_team_ids(s, uid):
+        t = s.get(Team, tid)
+        n = s.execute(select(func.count(Membership.id)).join(User, User.id == Membership.user_id).where(
+            Membership.team_id == t.id, User.is_active.is_(True))).scalar()
+        teams.append({"id": t.id, "name": t.name, "is_owner": t.owner_id == uid, "members": n,
+                      "allow_member_manage": bool(t.allow_member_manage), "can_manage": _can_manage(t, uid)})
     ids = [t["id"] for t in teams]
     cur = team_id if team_id in ids else (ids[0] if ids else None)
     invs = []
@@ -115,7 +159,7 @@ def _me_payload(s, uid: int, team_id: Optional[int]):
                                                   Invitation.status == "pending").order_by(Invitation.id)).scalars():
         t = s.get(Team, inv.team_id)
         by = s.get(User, inv.invited_by)
-        if t:
+        if t and not t.deleted_at:
             invs.append({"id": inv.id, "team_id": t.id, "team_name": t.name,
                          "invited_by": (by.username if by else ""), "invited_by_email": (by.email if by else ""),
                          "created_at": inv.created_at.isoformat() + "Z"})
@@ -160,6 +204,23 @@ class TeamPayload(BaseModel):
     name: str
 
 
+class TeamCreatePayload(BaseModel):
+    name: str
+    emails: Optional[List[str]] = None   # เชิญสมาชิกพร้อมสร้างทีม (หน้าสมัครขั้นที่ 2)
+
+
+class TeamSettingsPayload(BaseModel):
+    allow_member_manage: bool
+
+
+class TransferPayload(BaseModel):
+    user_id: int
+
+
+class SwitchPayload(BaseModel):
+    team_id: Optional[int] = None
+
+
 class InvitePayload(BaseModel):
     emails: List[str]
 
@@ -181,21 +242,14 @@ def signup(payload: SignupPayload, request: Request, response: Response):
         user = User(email=email, username=username, password_hash=auth.hash_password(payload.password))
         s.add(user)
         s.flush()
-        has_invite = s.execute(select(Invitation.id).where(Invitation.email == email,
-                                                           Invitation.status == "pending")).first() is not None
-        team_id = None
+        # หน้าสมัครไม่ถามชื่อทีมแล้ว: สร้างทีม / ตอบรับคำเชิญในขั้นที่ 2 (หรือข้ามไปก่อน = ยังไม่มีทีม)
         name = (payload.team_name or "").strip()[:150]
-        if name or not has_invite:
-            team = Team(name=name or f"ทีมของ {username}", owner_id=user.id)
-            s.add(team)
-            s.flush()
-            s.add(Membership(team_id=team.id, user_id=user.id, role="owner", added_by=user.id))
-            team_id = team.id
+        team_id = _new_team(s, name, user.id).id if name else None
         token = auth.create_session(s, user.id, request.headers.get("user-agent", ""), _ip(request))
         s.flush()
         auth.set_login_cookies(response, token, team_id)
         out = _me_payload(s, user.id, team_id)
-    return {"ok": True, **out}
+    return {"ok": True, "token": token, **out}
 
 
 @router.post("/api/auth/login")
@@ -203,7 +257,7 @@ def login(payload: LoginPayload, request: Request, response: Response):
     email = (payload.email or "").strip().lower()
     key = f"{_ip(request)}|{email}"
     if _too_many(key):
-        _bad("ลองเข้าสู่ระบบผิดหลายครั้งเกินไป กรุณารอ 15 นาที", 429)
+        _bad("เข้าสู่ระบบผิดหลายครั้ง กรุณารอ 15 นาที", 429)
     with db.session_scope() as s:
         user = s.execute(select(User).where(User.email == email)).scalar_one_or_none()
         if not user or not user.is_active or not auth.check_password(payload.password or "", user.password_hash):
@@ -218,26 +272,56 @@ def login(payload: LoginPayload, request: Request, response: Response):
         auth.set_login_cookies(response, token, out["current_team_id"])
         # ลบ session ที่หมดอายุแล้วของผู้ใช้นี้
         s.execute(delete(AuthSession).where(AuthSession.user_id == user.id, AuthSession.expires_at < now()))
-    return {"ok": True, **out}
+    return {"ok": True, "token": token, **out}
+
+
+@router.post("/api/auth/switch")
+def switch_account(payload: SwitchPayload, request: Request, response: Response):
+    """สลับบัญชี: ส่ง token ของบัญชีปลายทางมาใน Authorization -> ตั้ง cookie ให้ตรงกับบัญชีนั้น
+    team_id = ทีมล่าสุดของบัญชีนั้น (ถ้าไม่มีสิทธิ์แล้วจะใช้ทีมแรกที่มีสิทธิ์ / ไม่มีทีม = null)"""
+    tok = auth.bearer(request.headers.get("authorization"))
+    info = auth.resolve(tok, str(payload.team_id) if payload.team_id else None)
+    if not info:
+        _bad("บัญชีนี้หมดเวลาเข้าสู่ระบบแล้ว กรุณาเข้าสู่ระบบอีกครั้ง", 401)
+    auth.set_login_cookies(response, tok, info["team_id"])
+    with db.session_scope() as s:
+        return {"ok": True, **_me_payload(s, info["id"], info["team_id"])}
+
+
+@router.post("/api/auth/session-token")
+def session_token(request: Request):
+    """ผู้ที่เข้าระบบไว้ก่อนอัปเดต (มีแต่ cookie): คืน token ของ session นี้ให้หน้าเว็บเก็บใน savedAccounts"""
+    tok = request.cookies.get(auth.SESSION_COOKIE)
+    info = auth.resolve(tok, None)
+    if not info:
+        _bad("ยังไม่ได้เข้าสู่ระบบ", 401)
+    return {"token": tok, "user_id": info["id"]}
 
 
 @router.post("/api/auth/logout")
 def logout(request: Request, response: Response):
-    tok = request.cookies.get(auth.SESSION_COOKIE)
+    """ออกจากระบบเฉพาะบัญชีของ token นี้ (บัญชีอื่นที่เข้าสู่ระบบค้างไว้ในเครื่องยังใช้ได้)"""
+    tok = auth.request_token(request)
     if tok:
         with db.session_scope() as s:
             s.execute(delete(AuthSession).where(AuthSession.token_hash == auth.sha(tok)))
-    auth.clear_login_cookies(response)
+    if tok == request.cookies.get(auth.SESSION_COOKIE):
+        auth.clear_login_cookies(response)
     return {"ok": True}
 
 
 @router.get("/api/auth/me")
 def me(request: Request):
-    info = auth.resolve(request.cookies.get(auth.SESSION_COOKIE), request.cookies.get(auth.TEAM_COOKIE))
+    ck_tok, ck_team = request.cookies.get(auth.SESSION_COOKIE), request.cookies.get(auth.TEAM_COOKIE)
+    tok = auth.request_token(request)
+    info = auth.resolve(tok, request.headers.get("x-team-id") or ck_team)
     if not info:
         _bad("ยังไม่ได้เข้าสู่ระบบ", 401)
     with db.session_scope() as s:
-        return _me_payload(s, info["id"], info["team_id"])
+        out = _me_payload(s, info["id"], info["team_id"])
+    # cookie (ใช้กับ WebSocket / การเปิดหน้า) เป็นบัญชีและทีมเดียวกับที่หน้านี้ใช้อยู่หรือไม่
+    out["cookie_synced"] = ck_tok == tok and (ck_team or "") == str(info["team_id"] or "")
+    return out
 
 
 @router.post("/api/auth/forgot")
@@ -256,7 +340,7 @@ def forgot(payload: ForgotPayload, request: Request):
                                 expires_at=now() + timedelta(minutes=RESET_MINUTES)))
             base = os.environ.get("APP_BASE_URL", "").rstrip("/") or str(request.base_url).rstrip("/")
             link = f"{base}/login.html?reset={token}"
-            auth.send_email(user.email, "รีเซ็ตรหัสผ่าน — SSVEP-BCI & Fatigue Assessment",
+            auth.send_email(user.email, "รีเซ็ตรหัสผ่าน — SSVEP-BCI Studio",
                             f"สวัสดี {user.username}\n\nมีการขอรีเซ็ตรหัสผ่านสำหรับบัญชีนี้ "
                             f"เปิดลิงก์ด้านล่างภายใน {RESET_MINUTES} นาทีเพื่อตั้งรหัสผ่านใหม่:\n\n{link}\n\n"
                             "ถ้าคุณไม่ได้ขอ ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้ตามปกติ")
@@ -311,6 +395,31 @@ def set_password(payload: PasswordPayload):
     return {"ok": True}
 
 
+@router.delete("/api/account")
+def delete_account(request: Request, response: Response):
+    """ลบบัญชีแบบ Soft Delete (is_active = 0) — ถ้ายังเป็นเจ้าของทีมที่มีสมาชิกอื่น ต้องโอนสิทธิ์หรือลบทีมก่อน"""
+    u = _me()
+    with db.session_scope() as s:
+        owned = list(s.execute(select(Team).where(Team.owner_id == u["id"], Team.deleted_at.is_(None))).scalars())
+        busy = [t.name for t in owned if any(m.user_id != u["id"] for m in _active_members(s, t.id))]
+        if busy:
+            _bad("ยังลบบัญชีไม่ได้ เพราะคุณเป็นเจ้าของทีมที่มีสมาชิกอื่นอยู่: " + ", ".join(busy)
+                 + " — กรุณาโอนสิทธิ์ความเป็นเจ้าของให้สมาชิกอื่น หรือลบทีมก่อน", 409)
+        for t in owned:   # ทีมที่มีแต่ตัวเอง
+            _soft_delete_team(s, t)
+        user = s.get(User, u["id"])
+        user.is_active = False
+        # คืนอีเมลให้สมัครใหม่ได้ (คอลัมน์ email ห้ามซ้ำ) — อีเมลเดิมยังอ่านได้หลังเครื่องหมาย ":" ตัวที่สอง
+        user.email = f"deleted:{user.id}:{user.email}"[:190]
+        s.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+        for pr in s.execute(select(PasswordReset).where(PasswordReset.user_id == user.id,
+                                                        PasswordReset.used_at.is_(None))).scalars():
+            pr.used_at = now()
+    if auth.request_token(request) == request.cookies.get(auth.SESSION_COOKIE):
+        auth.clear_login_cookies(response)
+    return {"ok": True}
+
+
 # ---------------------------------------------------------------- ทีม
 @router.get("/api/teams")
 def teams_list():
@@ -320,20 +429,17 @@ def teams_list():
 
 
 @router.post("/api/teams")
-def teams_create(payload: TeamPayload, response: Response):
+def teams_create(payload: TeamCreatePayload, response: Response):
     u = _me()
     name = (payload.name or "").strip()[:150]
     if not name:
         _bad("กรุณากรอกชื่อทีม")
     with db.session_scope() as s:
-        t = Team(name=name, owner_id=u["id"])
-        s.add(t)
-        s.flush()
-        s.add(Membership(team_id=t.id, user_id=u["id"], role="owner", added_by=u["id"]))
-        s.flush()
+        t = _new_team(s, name, u["id"])
+        done, skipped = _invite_emails(s, t, payload.emails or [], u["id"])
         response.headers.append("set-cookie", auth.cookie_header(auth.TEAM_COOKIE, str(t.id),
                                                                  auth.SESSION_DAYS * 86400, False))
-        return _me_payload(s, u["id"], t.id)
+        return {**_me_payload(s, u["id"], t.id), "invited": done, "skipped": skipped}
 
 
 @router.post("/api/teams/{team_id}/select")
@@ -353,8 +459,48 @@ def teams_rename(team_id: int, payload: TeamPayload):
     if not name:
         _bad("กรุณากรอกชื่อทีม")
     with db.session_scope() as s:
-        _require_member(s, team_id, u["id"]).name = name
+        _require_manager(s, team_id, u["id"]).name = name
         return _me_payload(s, u["id"], current_team.get())
+
+
+@router.put("/api/teams/{team_id}/settings")
+def team_settings(team_id: int, payload: TeamSettingsPayload):
+    """เจ้าของเลือกว่าจะอนุญาตให้สมาชิกทั่วไปจัดการทีมหรือไม่"""
+    u = _me()
+    with db.session_scope() as s:
+        _require_owner(s, team_id, u["id"]).allow_member_manage = payload.allow_member_manage
+        return _me_payload(s, u["id"], current_team.get())
+
+
+@router.post("/api/teams/{team_id}/transfer")
+def team_transfer(team_id: int, payload: TransferPayload):
+    """โอนสิทธิ์ความเป็นเจ้าของทีมให้สมาชิกอื่น (เจ้าของเดิมเป็นสมาชิกทั่วไป)"""
+    u = _me()
+    with db.session_scope() as s:
+        team = _require_owner(s, team_id, u["id"])
+        if payload.user_id == u["id"]:
+            _bad("คุณเป็นเจ้าของทีมนี้อยู่แล้ว")
+        ms = {m.user_id: m for m in _active_members(s, team_id)}
+        if payload.user_id not in ms:
+            _bad("ไม่พบสมาชิกคนนี้ในทีม", 404)
+        team.owner_id = payload.user_id
+        ms[payload.user_id].role, ms[u["id"]].role = "owner", "member"
+        s.flush()
+        return _me_payload(s, u["id"], current_team.get())
+
+
+@router.delete("/api/teams/{team_id}")
+def team_delete(team_id: int, response: Response):
+    """ลบทีมแบบ Soft Delete (เจ้าของเท่านั้น) — ข้อมูลอาสาสมัครและไฟล์ของทีมไม่ถูกลบ"""
+    u = _me()
+    with db.session_scope() as s:
+        _soft_delete_team(s, _require_owner(s, team_id, u["id"]))
+        s.flush()
+        out = _me_payload(s, u["id"], current_team.get())
+        cur = out["current_team_id"]
+        response.headers.append("set-cookie", auth.cookie_header(
+            auth.TEAM_COOKIE, str(cur or ""), auth.SESSION_DAYS * 86400 if cur else 0, False))
+        return out
 
 
 @router.get("/api/teams/{team_id}/members")
@@ -363,7 +509,7 @@ def team_members(team_id: int):
     with db.session_scope() as s:
         team = _require_member(s, team_id, u["id"])
         members = []
-        for m in s.execute(select(Membership).where(Membership.team_id == team_id).order_by(Membership.id)).scalars():
+        for m in _active_members(s, team_id):
             members.append({"user_id": m.user_id, "email": m.user.email, "username": m.user.username,
                             "is_owner": m.user_id == team.owner_id, "is_me": m.user_id == u["id"],
                             "joined_at": m.created_at.isoformat() + "Z"})
@@ -373,7 +519,9 @@ def team_members(team_id: int):
             by = s.get(User, inv.invited_by)
             invs.append({"id": inv.id, "email": inv.email, "invited_by": by.username if by else "",
                          "created_at": inv.created_at.isoformat() + "Z"})
-        return {"team": {"id": team.id, "name": team.name, "owner_id": team.owner_id},
+        return {"team": {"id": team.id, "name": team.name, "owner_id": team.owner_id,
+                         "allow_member_manage": bool(team.allow_member_manage),
+                         "can_manage": _can_manage(team, u["id"])},
                 "members": members, "pending_invitations": invs}
 
 
@@ -381,7 +529,7 @@ def team_members(team_id: int):
 def team_invite(team_id: int, payload: InvitePayload):
     u = _me()
     with db.session_scope() as s:
-        team = _require_member(s, team_id, u["id"])
+        team = _require_manager(s, team_id, u["id"])
         done, skipped = _invite_emails(s, team, payload.emails or [], u["id"])
     return {"invited": done, "skipped": skipped}
 
@@ -390,7 +538,7 @@ def team_invite(team_id: int, payload: InvitePayload):
 def team_cancel_invite(team_id: int, inv_id: int):
     u = _me()
     with db.session_scope() as s:
-        _require_member(s, team_id, u["id"])
+        _require_manager(s, team_id, u["id"])
         inv = s.get(Invitation, inv_id)
         if not inv or inv.team_id != team_id or inv.status != "pending":
             _bad("ไม่พบคำเชิญที่รอตอบรับ", 404)
@@ -404,7 +552,10 @@ def team_remove_member(team_id: int, user_id: int):
     with db.session_scope() as s:
         team = _require_member(s, team_id, u["id"])
         if user_id == team.owner_id:
-            _bad("ลบเจ้าของทีมออกจากทีมไม่ได้", 403)
+            _bad("เจ้าของทีมออกจากทีมเองไม่ได้ — โอนสิทธิ์ให้สมาชิกอื่นหรือลบทีมแทน" if user_id == u["id"]
+                 else "ลบเจ้าของทีมออกจากทีมไม่ได้", 403)
+        if user_id != u["id"]:   # ออกจากทีมเองทำได้เสมอ / ลบคนอื่นต้องมีสิทธิ์จัดการ
+            _require_manager(s, team_id, u["id"])
         m = s.execute(select(Membership).where(Membership.team_id == team_id, Membership.user_id == user_id)
                       ).scalar_one_or_none()
         if not m:
@@ -421,6 +572,9 @@ def invitation_accept(inv_id: int, response: Response):
         inv = s.get(Invitation, inv_id)
         if not inv or inv.status != "pending" or inv.email != u["email"]:
             _bad("ไม่พบคำเชิญ หรือคำเชิญถูกยกเลิกแล้ว", 404)
+        team = s.get(Team, inv.team_id)
+        if not team or team.deleted_at:
+            _bad("ทีมนี้ถูกลบไปแล้ว", 404)
         if not auth.is_member(s, inv.team_id, u["id"]):
             s.add(Membership(team_id=inv.team_id, user_id=u["id"], role="member", added_by=inv.invited_by))
         inv.status, inv.responded_at = "accepted", now()

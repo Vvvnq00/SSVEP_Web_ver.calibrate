@@ -1,4 +1,4 @@
-# ศูนย์รวมค่าตั้งต้นทั้งหมดของระบบ SSVEP-BCI & Fatigue
+# ศูนย์รวมค่าตั้งต้นทั้งหมดของระบบ SSVEP-BCI Studio
 EEG_SAMPLING_RATE = 250
 EEG_CHANNELS = ["Pz", "O1", "O2"]   # ช่อง 1–3 ของหมวก (ช่องที่ 4 ไม่ใช้)
 EEG_BANDPASS_HZ = (4, 45)            # ใช้ทั้ง s3e1_bci_core.py, Stim Calibration และการทดลองจริง

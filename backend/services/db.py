@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Iterator, Optional
 
 from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint,
-                        create_engine, select)
+                        create_engine, inspect, select, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -56,7 +56,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(190), unique=True, index=True)   # เก็บเป็นตัวพิมพ์เล็ก
     username: Mapped[str] = mapped_column(String(100))
     password_hash: Mapped[str] = mapped_column(String(100))
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("1"))   # 0 = ลบบัญชีแล้ว (Soft Delete)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
     memberships: Mapped[list["Membership"]] = relationship(back_populates="user", cascade="all, delete-orphan")
@@ -89,7 +89,10 @@ class Team(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(150))
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)   # เจ้าของทีม (ลบออกจากทีมไม่ได้)
+    # 1 = เจ้าของอนุญาตให้สมาชิกทั่วไปเพิ่ม/ลบสมาชิกได้ (ค่าเริ่มต้น 0 = เจ้าของเท่านั้น)
+    allow_member_manage: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)   # ลบทีมแบบ Soft Delete (ข้อมูลยังอยู่ครบ)
     memberships: Mapped[list["Membership"]] = relationship(back_populates="team", cascade="all, delete-orphan")
 
 
@@ -107,7 +110,8 @@ class Membership(Base):
 
 
 class Invitation(Base):
-    __tablename__ = "invitations"
+    """คำเชิญเข้าทีม — เชิญอีเมลที่ยังไม่มีบัญชีได้ (ตารางเดิมชื่อ invitations: คัดลอกมาแล้ว ไม่ลบตารางเดิม)"""
+    __tablename__ = "team_invitations"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     team_id: Mapped[int] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), index=True)
     email: Mapped[str] = mapped_column(String(190), index=True)
@@ -276,6 +280,27 @@ def database_url() -> str:
     return f"mysql+pymysql://{quote_plus(user)}:{quote_plus(pw)}@{host}:{port}/{name}?charset=utf8mb4"
 
 
+def ensure_schema(engine) -> None:
+    """สร้างตารางที่ยังไม่มี + เพิ่มคอลัมน์ใหม่ให้ตารางเดิม (ADD COLUMN เท่านั้น ไม่ลบ/ไม่แก้ข้อมูลเดิม)
+    ทำงานซ้ำได้ — ให้ผลเดียวกับ backend/sql/migration_v4_accounts_teams.sql"""
+    before = set(inspect(engine).get_table_names())
+    Base.metadata.create_all(engine)
+    wanted = {"users": {"is_active": "TINYINT(1) NOT NULL DEFAULT 1"},
+              "teams": {"allow_member_manage": "TINYINT(1) NOT NULL DEFAULT 0", "deleted_at": "DATETIME NULL"}}
+    insp = inspect(engine)
+    with engine.begin() as c:
+        for table, cols in wanted.items():
+            have = {x["name"] for x in insp.get_columns(table)}
+            for col, ddl in cols.items():
+                if col not in have:
+                    c.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}"))
+                    print(f"[DB] เพิ่มคอลัมน์ {table}.{col}")
+        if "invitations" in before and "team_invitations" not in before:
+            cols = "id, team_id, email, invited_by, status, created_at, responded_at"
+            n = c.execute(text(f"INSERT INTO team_invitations ({cols}) SELECT {cols} FROM invitations")).rowcount
+            print(f"[DB] คัดลอกคำเชิญเดิม {n} รายการ -> team_invitations (ตารางเดิมยังอยู่)")
+
+
 def init_db(url: Optional[str] = None):
     global _engine, _SessionLocal
     url = url or database_url()
@@ -283,7 +308,7 @@ def init_db(url: Optional[str] = None):
     if url.startswith("mysql"):
         kw["pool_recycle"] = 3600
     _engine = create_engine(url, **kw)
-    Base.metadata.create_all(_engine)
+    ensure_schema(_engine)
     _SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False, future=True)
     global ENABLED
     ENABLED = True
@@ -309,4 +334,4 @@ def session_scope() -> Iterator[Session]:
 
 def all_team_ids():
     with session_scope() as s:
-        return [t for (t,) in s.execute(select(Team.id)).all()]
+        return [t for (t,) in s.execute(select(Team.id).where(Team.deleted_at.is_(None))).all()]

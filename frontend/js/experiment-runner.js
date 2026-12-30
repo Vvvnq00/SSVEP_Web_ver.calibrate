@@ -179,7 +179,7 @@ function renderPersonalizedToggle() {
     const done = Boolean(state.completedConditions[PERSONALIZED_KEY]);
     if (!ps || !ps.map) {
         box.innerHTML = `<div class="text-[11px] font-semibold text-slate-400 px-2 py-1.5 rounded-lg border border-dashed border-slate-200 bg-slate-50">
-            Personalized: ยังไม่มีผล Stim Calibration ครบ 5 ความถี่ (ทำที่แท็บ "Stim Calibration")</div>`;
+            Personalized: ยังไม่มีผลปรับเทียบตัวกระตุ้นครบ 5 ความถี่ </div>`;
         return;
     }
     const chips = StimulusEngine.TARGETS.slice().sort((a, b) => a.single - b.single)
@@ -638,8 +638,8 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
     if (targetWin !== window) {
         targetWin.focus();
         showToast(isFinalBlockEnd
-            ? `ส่งแบบประเมินจบเงื่อนไขไปยังหน้าจอผู้ทดสอบแล้ว`
-            : `ส่งแบบสอบถามความล้า (ครบ ${trialNum} รอบ) ไปยังหน้าจอผู้ทดสอบแล้ว`);
+            ? `ส่งแบบประเมินจบเงื่อนไขไปยังหน้าจออาสาสมัครแล้ว`
+            : `ส่งแบบสอบถามความล้า (ครบ ${trialNum} รอบ) ไปยังหน้าจออาสาสมัครแล้ว`);
     }
 
     const old = doc.getElementById("dual-fatigue-survey-modal");
@@ -817,7 +817,7 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
                 <div id="dual-card-mental" style="background:${th.boxBg};border:1.5px solid ${th.boxBorder};border-radius:20px;padding:18px 20px;margin-bottom:16px;transition:box-shadow 0.15s;">
                     <div style="font-size:18px;font-weight:700;color:${th.textMain};margin-bottom:12px;display:flex;align-items:center;gap:10px;">
                         <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:${isDark ? "rgba(99,102,241,0.22)" : "#e0e7ff"};color:${isDark ? "#a5b4fc" : "#4338ca"};font-size:15px;font-weight:800;">1</span>
-                        ความล้าทางจิตใจ / สมอง (Mental Fatigue)
+                        ความล้าทางจิตใจ / สมอง
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
                         ${renderScaleButtons("mental", state.finalMentalFatigue)}
@@ -827,7 +827,7 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
                 <div id="dual-card-eye" style="background:${th.boxBg};border:1.5px solid ${th.boxBorder};border-radius:20px;padding:18px 20px;margin-bottom:22px;transition:box-shadow 0.15s;">
                     <div style="font-size:18px;font-weight:700;color:${th.textMain};margin-bottom:12px;display:flex;align-items:center;gap:10px;">
                         <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:${isDark ? "rgba(13,148,136,0.22)" : "#ccfbf1"};color:${isDark ? "#5eead4" : "#0f766e"};font-size:15px;font-weight:800;">2</span>
-                        ความล้าทางสายตา / การจ้องมอง (Visual / Eye Fatigue)
+                        ความล้าทางสายตา / การจ้องมอง
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
                         ${renderScaleButtons("eye", state.finalEyeFatigue)}
@@ -858,7 +858,7 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
                     </div>
 
                     <div style="flex:1;min-width:0;">
-                        <div style="font-size:15px;font-weight:600;color:${th.textSub};">ระดับความล้าที่ตรวจวัดได้ (EEG Analysis)</div>
+                        <div style="font-size:15px;font-weight:600;color:${th.textSub};">ระดับความล้าที่ตรวจวัดได้จาก EEG</div>
                         <div id="dual-gauge-title" style="font-size:24px;font-weight:800;color:#b45309;margin-top:4px;">
                             กำลังคำนวณระดับความล้า...
                         </div>
@@ -867,9 +867,9 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
                         </div>
 
                         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;text-align:center;font-size:14px;font-weight:700;">
-                            <div id="dual-pill-low" style="padding:10px 6px;border-radius:11px;border:1.5px solid ${th.pillInactiveBorder};background:${th.pillInactiveBg};color:${th.pillInactiveText};">น้อย (Low)</div>
-                            <div id="dual-pill-med" style="padding:10px 6px;border-radius:11px;border:1.5px solid ${th.pillInactiveBorder};background:${th.pillInactiveBg};color:${th.pillInactiveText};">กลาง (Medium)</div>
-                            <div id="dual-pill-high" style="padding:10px 6px;border-radius:11px;border:1.5px solid ${th.pillInactiveBorder};background:${th.pillInactiveBg};color:${th.pillInactiveText};">มาก (High)</div>
+                            <div id="dual-pill-low" style="padding:10px 6px;border-radius:11px;border:1.5px solid ${th.pillInactiveBorder};background:${th.pillInactiveBg};color:${th.pillInactiveText};">น้อย</div>
+                            <div id="dual-pill-med" style="padding:10px 6px;border-radius:11px;border:1.5px solid ${th.pillInactiveBorder};background:${th.pillInactiveBg};color:${th.pillInactiveText};">กลาง</div>
+                            <div id="dual-pill-high" style="padding:10px 6px;border-radius:11px;border:1.5px solid ${th.pillInactiveBorder};background:${th.pillInactiveBg};color:${th.pillInactiveText};">มาก</div>
                         </div>
                         <div id="dual-gauge-advice" style="margin-top:14px;padding:12px 14px;border-radius:12px;border:1.5px solid ${th.pillInactiveBorder};background:${th.pillInactiveBg};color:${th.stepActiveLbl};font-size:16px;font-weight:700;line-height:1.45;">
                             คำแนะนำ: กำลังคำนวณ...
@@ -919,9 +919,9 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
         if (adviceEl) adviceEl.textContent = loading ? "คำแนะนำ: กำลังคำนวณ..." : `คำแนะนำ: ${rec && rec.Advice ? rec.Advice : "ไม่มีข้อมูลจากโมเดล"}`;
         const level = loading ? null : (rec && rec.EEG_level) || "ไม่มีข้อมูล";
         const ui = {
-            "น้อย": { c: isDark ? "#34d399" : "#047857", bg: isDark ? "rgba(16, 185, 129, 0.14)" : "rgba(236,253,245,0.55)", bd: isDark ? "rgba(16, 185, 129, 0.45)" : "#a7f3d0", stroke: "#10B981", pill: "dual-pill-low", pillBg: isDark ? "rgba(16, 185, 129, 0.2)" : "#ecfdf5", fill: 1 / 3, text: "ระดับน้อย", title: "ระดับความล้า: น้อย (Low)" },
-            "กลาง": { c: isDark ? "#fbbf24" : "#b45309", bg: isDark ? "rgba(245, 158, 11, 0.14)" : "rgba(255,251,235,0.55)", bd: isDark ? "rgba(245, 158, 11, 0.45)" : "#fde68a", stroke: "#F59E0B", pill: "dual-pill-med", pillBg: isDark ? "rgba(245, 158, 11, 0.2)" : "#fffbeb", fill: 2 / 3, text: "ระดับกลาง", title: "ระดับความล้า: กลาง (Medium)" },
-            "มาก": { c: isDark ? "#fb7185" : "#be123c", bg: isDark ? "rgba(244, 63, 94, 0.14)" : "rgba(255,241,242,0.55)", bd: isDark ? "rgba(244, 63, 94, 0.45)" : "#fecdd3", stroke: "#E11D48", pill: "dual-pill-high", pillBg: isDark ? "rgba(244, 63, 94, 0.2)" : "#fff1f2", fill: 1, text: "ระดับมาก", title: "ระดับความล้า: มาก (High)" }
+            "น้อย": { c: isDark ? "#34d399" : "#047857", bg: isDark ? "rgba(16, 185, 129, 0.14)" : "rgba(236,253,245,0.55)", bd: isDark ? "rgba(16, 185, 129, 0.45)" : "#a7f3d0", stroke: "#10B981", pill: "dual-pill-low", pillBg: isDark ? "rgba(16, 185, 129, 0.2)" : "#ecfdf5", fill: 1 / 3, text: "ระดับน้อย", title: "ระดับความล้า: น้อย" },
+            "กลาง": { c: isDark ? "#fbbf24" : "#b45309", bg: isDark ? "rgba(245, 158, 11, 0.14)" : "rgba(255,251,235,0.55)", bd: isDark ? "rgba(245, 158, 11, 0.45)" : "#fde68a", stroke: "#F59E0B", pill: "dual-pill-med", pillBg: isDark ? "rgba(245, 158, 11, 0.2)" : "#fffbeb", fill: 2 / 3, text: "ระดับกลาง", title: "ระดับความล้า: กลาง" },
+            "มาก": { c: isDark ? "#fb7185" : "#be123c", bg: isDark ? "rgba(244, 63, 94, 0.14)" : "rgba(255,241,242,0.55)", bd: isDark ? "rgba(244, 63, 94, 0.45)" : "#fecdd3", stroke: "#E11D48", pill: "dual-pill-high", pillBg: isDark ? "rgba(244, 63, 94, 0.2)" : "#fff1f2", fill: 1, text: "ระดับมาก", title: "ระดับความล้า: มาก" }
         }[level] || { c: th.stepActiveLbl, bg: th.pillInactiveBg, bd: th.pillInactiveBorder, stroke: "#94a3b8", pill: null, fill: 0,
             text: loading ? "กำลังคำนวณ..." : "ไม่มีข้อมูล", title: loading ? "กำลังคำนวณระดับความล้า..." : "ไม่มีข้อมูล EEG ที่ใช้ได้" };
         if (arcEl) { arcEl.style.strokeDashoffset = totalArcLen * (1 - ui.fill); arcEl.setAttribute("stroke", ui.stroke); }
@@ -939,7 +939,7 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
             condition: condForModel, mental: state.finalMentalFatigue, eye: state.finalEyeFatigue,
             afterTrial: trialNum, commit: false
         }).then(rec => {
-            if (mySeq !== previewSeq) return;     // ผู้ทดสอบย้อนกลับไปแก้คะแนนแล้ว
+            if (mySeq !== previewSeq) return;     // อาสาสมัครย้อนกลับไปแก้คะแนนแล้ว
             previewRecord = rec;
             renderModelGauge(rec, false);
         });
@@ -984,7 +984,7 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
             if (title) title.textContent = "ประเมินระดับความล้าของคุณในขณะนี้";
             if (sub) sub.textContent = "กรุณาเลือกระดับความรู้สึกทั้ง 2 ด้าน (1 = ไม่ล้าเลย ถึง 5 = ล้าที่สุด)";
         } else {
-            if (title) title.textContent = "ผลการตรวจวัดความล้า (EEG Analysis)";
+            if (title) title.textContent = "ผลการตรวจวัดความล้าจาก EEG";
             if (sub) sub.textContent = "ตรวจสอบระดับความล้าที่ประเมินได้ และเลือกดำเนินการทดสอบต่อหรือหยุดพัก";
             refreshGaugeDisplay();
         }
@@ -1134,8 +1134,8 @@ function openEvery5TrialsFatigueModal(trialNum, totalTrials, isFinalBlockEnd = f
             state.latestBlockResult = {
                 ...partialMetrics,
                 conditionName: isFinalBlockEnd
-                    ? `จบเงื่อนไขที่ ${newDoneCount} / ${reqCount} (Stopped Between Conditions)`
-                    : `หยุดพักที่ ${recordedTrials} / ${totalTrials} รอบ (Stopped Early)`,
+                    ? `จบเงื่อนไขที่ ${newDoneCount} / ${reqCount}`
+                    : `หยุดพักที่ ${recordedTrials} / ${totalTrials} รอบ`,
                 doneCount: newDoneCount
             };
 
@@ -1279,7 +1279,7 @@ function enterRestMode({ targetWin, trialNum, isFinalBlockEnd, checkpoint, onRes
         ov.innerHTML = `
             <div style="background:${card};border-radius:${isSubject ? 34 : 20}px;padding:${isSubject ? "40px 44px" : "18px 20px"};
                         max-width:${isSubject ? 640 : 360}px;width:100%;text-align:center;box-shadow:0 30px 70px -15px rgba(0,0,0,0.45);">
-                <div style="font-size:${isSubject ? 15 : 12}px;font-weight:700;color:#0d9488;letter-spacing:0.08em;">REST • ${isSubject ? "พักได้ตามต้องการ" : "อาสาสมัครกำลังพัก"}</div>
+                <div style="font-size:${isSubject ? 15 : 12}px;font-weight:700;color:#0d9488;letter-spacing:0.08em;">${isSubject ? "พักได้ตามต้องการ" : "อาสาสมัครกำลังพัก"}</div>
                 <div style="font-size:${isSubject ? 40 : 22}px;font-weight:800;color:${txt};margin-top:8px;">กำลังพัก</div>
                 <div class="rest-timer" style="font-size:${isSubject ? 54 : 26}px;font-weight:800;color:${txt};font-family:monospace;margin:${isSubject ? 14 : 6}px 0;">00:00</div>
                 <div style="font-size:${isSubject ? 16 : 12}px;color:${sub};margin-bottom:${isSubject ? 24 : 12}px;">
@@ -1336,7 +1336,7 @@ async function finalizeBlockAfterSurvey(updatedMetrics, totalTrials) {
     state.latestBlockResult = {
         ...finalMetrics,
         conditionName: doneCount >= reqCount
-            ? (isCalibrateFirstMode() ? "Personalized (ตามผล Calibration)" : "ครบทั้ง 6 เงื่อนไข (All 6 Conditions)")
+            ? (isCalibrateFirstMode() ? "Personalized (ตามผล Calibration)" : "ครบทั้ง 6 เงื่อนไข")
             : `${state.config.pattern} (${fmLabel})`,
         doneCount
     };
@@ -1427,7 +1427,7 @@ function startExperiment() {
             if (typeof window.updateEyeCalibrationDisplay === "function") {
                 window.updateEyeCalibrationDisplay();
             }
-            // เปิดหน้าคาลิเบต เมื่อเสร็จหรือกดใช้ค่ามาตรฐาน (0.20) ให้อัปเดตกล่องสถานะเท่านั้น ไม่เริ่มกระตุ้นต่ออัตโนมัติ
+            // เปิดหน้าปรับเทียบ เมื่อเสร็จหรือกดใช้ค่ามาตรฐาน (0.20) ให้อัปเดตกล่องสถานะเท่านั้น ไม่เริ่มกระตุ้นต่ออัตโนมัติ
             EyeCalibrationClient.openBeforeStimulus(() => {
                 if (typeof window.updateEyeCalibrationDisplay === "function") {
                     window.updateEyeCalibrationDisplay();
@@ -1664,7 +1664,7 @@ function startExperiment() {
                     ...clfResult
                 };
                 if (typeof FatigueModelClient !== "undefined") FatigueModelClient.attachPending(logItem);
-                // ข้อ 12: ผลจังหวะเฟรมของจอผู้ทดสอบใน trial นี้ (มาถึงเมื่อจอผู้ทดสอบออกจากช่วง STIM)
+                // ข้อ 12: ผลจังหวะเฟรมของจออาสาสมัครใน trial นี้ (มาถึงเมื่อจออาสาสมัครออกจากช่วง STIM)
                 if (window.FrameTimingSink) FrameTimingSink.attach("exp", idx, logItem);
                 state.trialLogs.push(logItem);
                 state.currentBlockLogs.push(logItem);
@@ -1876,7 +1876,7 @@ function goAssessmentStep(step) {
     if (title) {
         title.textContent = step === 1
             ? "ประเมินระดับความล้าทางจิตใจ"
-            : "ผลการตรวจวัดความล้า (EEG Analysis)";
+            : "ผลการตรวจวัดความล้าจาก EEG";
     }
 }
 
@@ -1938,7 +1938,7 @@ function showOperatorSubjectDecisionAlert(fatigueLevelRaw, continueNext, subject
         ? {
             pillClass: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
             dotClass: "bg-emerald-600",
-            statusText: "CONTINUE • ดำเนินการทดสอบต่อ",
+            statusText: "ดำเนินการทดสอบต่อ",
             iconWrap: "bg-emerald-50 text-emerald-600 ring-4 ring-emerald-50/60",
             headline: `อาสาสมัครเลือก <span class="text-emerald-600">"ดำเนินการทดสอบต่อ"</span>`,
             subtext: "ระบบกำลังดำเนินการกระตุ้นในรอบที่เหลือต่อโดยอัตโนมัติ",
@@ -1947,7 +1947,7 @@ function showOperatorSubjectDecisionAlert(fatigueLevelRaw, continueNext, subject
         : isRest ? {
             pillClass: "bg-amber-50 text-amber-700 border-amber-200/80",
             dotClass: "bg-amber-500",
-            statusText: "REST • กำลังพัก",
+            statusText: "กำลังพัก",
             iconWrap: "bg-amber-50 text-amber-600 ring-4 ring-amber-50/60",
             headline: `อาสาสมัครเลือก <span class="text-amber-600">"หยุดพัก"</span>`,
             subtext: "พักได้ไม่จำกัดเวลา — Spacebar = ทำต่อจากรอบเดิม, Enter = ออกจากการทดลอง (ผู้วิจัยกดปุ่มที่มุมขวาล่างแทนได้)",
@@ -1956,7 +1956,7 @@ function showOperatorSubjectDecisionAlert(fatigueLevelRaw, continueNext, subject
         : {
             pillClass: "bg-rose-50 text-rose-700 border-rose-200/80",
             dotClass: "bg-rose-600",
-            statusText: "STOP & REST • หยุดพัก",
+            statusText: "หยุดพัก",
             iconWrap: "bg-rose-50 text-rose-600 ring-4 ring-rose-50/60",
             headline: `อาสาสมัครเลือก <span class="text-rose-600">"ไม่ทำต่อ (หยุดพัก)"</span>`,
             subtext: "ระบบบันทึกข้อมูลรอบที่ทำไปแล้วเรียบร้อย และแสดงหน้าสรุปผลการทดลองทันที",
@@ -1989,7 +1989,7 @@ function showOperatorSubjectDecisionAlert(fatigueLevelRaw, continueNext, subject
                         </svg>
                     </div>
                     <div class="min-w-0 text-left">
-                        <div class="text-xs font-semibold text-slate-500">ผลความล้า (EEG Analysis)</div>
+                        <div class="text-xs font-semibold text-slate-500">ผลความล้าจาก EEG</div>
                         <div class="flex items-center gap-2 mt-0.5">
                             <span class="text-base font-extrabold whitespace-nowrap ${levelUi.textCls}">${levelUi.label}</span>
                             <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold ${levelUi.pillCls}">${levelUi.eng}</span>
@@ -2055,7 +2055,7 @@ function renderStage3Summary() {
         fCard.className = "clinical-card border-2 border-emerald-300 p-6 flex flex-col justify-between transition-all";
         fBadge.className = "px-2.5 py-0.5 text-xs font-mono font-bold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200";
         fIcon.className = "w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0";
-        fTitle.textContent = "ความล้าระดับน้อย (Low)";
+        fTitle.textContent = "ความล้าระดับน้อย";
         fTitle.className = "text-xl font-bold text-emerald-700";
         fIdx.textContent = displayIdxText;
         fIdx.className = "font-mono font-bold text-emerald-700";
@@ -2063,7 +2063,7 @@ function renderStage3Summary() {
         fCard.className = "clinical-card border-2 border-rose-300 p-6 flex flex-col justify-between transition-all";
         fBadge.className = "px-2.5 py-0.5 text-xs font-mono font-bold rounded-lg bg-rose-50 text-rose-700 border border-rose-200";
         fIcon.className = "w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0";
-        fTitle.textContent = "ความล้าระดับมาก (High)";
+        fTitle.textContent = "ความล้าระดับมาก";
         fTitle.className = "text-xl font-bold text-rose-700";
         fIdx.textContent = displayIdxText;
         fIdx.className = "font-mono font-bold text-rose-700";
@@ -2071,7 +2071,7 @@ function renderStage3Summary() {
         fCard.className = "clinical-card border-2 border-amber-300 p-6 flex flex-col justify-between transition-all";
         fBadge.className = "px-2.5 py-0.5 text-xs font-mono font-bold rounded-lg bg-amber-50 text-amber-700 border border-amber-200";
         fIcon.className = "w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0";
-        fTitle.textContent = "ความล้าระดับกลาง (Medium)";
+        fTitle.textContent = "ความล้าระดับกลาง";
         fTitle.className = "text-xl font-bold text-amber-700";
         fIdx.textContent = displayIdxText;
         fIdx.className = "font-mono font-bold text-amber-700";

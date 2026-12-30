@@ -4,7 +4,6 @@ const Stage1Component = {
         <section id="stage-1" class="stage-section registration-stage">
             <div class="registration-layout">
                 <aside class="registration-intro">
-                    <div class="intro-kicker"><span class="intro-kicker-dot"></span> STUDY PARTICIPANT PORTAL</div>
                     <div class="intro-art" aria-hidden="true">
                         <div class="art-orbit orbit-one"></div>
                         <div class="art-orbit orbit-two"></div>
@@ -33,7 +32,7 @@ const Stage1Component = {
                         </div>
                         <div>
                             <strong class="!text-base">ข้อมูลสำหรับการทดลอง</strong>
-                            <p class="!text-xs !leading-relaxed">กรุณาตรวจสอบความถูกต้องก่อนดำเนินการในขั้นตอนถัดไป</p>
+                            <p class="!text-xs !leading-relaxed">กรุณาตรวจสอบข้อมูลให้ถูกต้องก่อนดำเนินการต่อ</p>
                         </div>
                     </div>
                 </aside>
@@ -41,7 +40,6 @@ const Stage1Component = {
                 <div class="registration-card">
                     <div class="form-heading">
                         <div>
-                            <span class="form-step-label">SUBJECT REGISTRATION</span>
                             <h3>ข้อมูลอาสาสมัคร</h3>
                             <p class="!text-base !text-slate-600 mt-1">กรอกข้อมูลพื้นฐานเพื่อสร้างโปรไฟล์สำหรับการทดลอง</p>
                         </div>
@@ -58,7 +56,7 @@ const Stage1Component = {
 
                         <div class="form-fields-grid">
                             <div class="field-group">
-                                <label for="sub-id">รหัสอาสาสมัคร <span class="field-en">SUBJECT ID</span> <span
+                                <label for="sub-id">รหัสอาสาสมัคร <span
                                         class="required-mark">*</span></label>
                                 <div class="field-control has-prefix">
                                     <span class="field-prefix">ID</span>
@@ -69,7 +67,7 @@ const Stage1Component = {
                                 <p id="sub-id-msg" class="field-hint" style="display:none;font-weight:700;"></p>
                             </div>
                             <div class="field-group">
-                                <label for="sub-age">อายุ <span class="field-en">AGE (YEARS)</span> <span
+                                <label for="sub-age">อายุ <span
                                         class="required-mark">*</span></label>
                                 <div class="field-control">
                                     <input type="number" id="sub-age" value="" placeholder="กรอกอายุ" min="18" max="80"
@@ -78,36 +76,36 @@ const Stage1Component = {
                                 </div>
                             </div>
                             <div class="field-group">
-                                <label for="sub-gender">เพศ <span class="field-en">GENDER</span> <span
+                                <label for="sub-gender">เพศ <span
                                         class="required-mark">*</span></label>
                                 <div class="field-control select-control">
                                     <select id="sub-gender" required>
                                         <option value="" disabled selected>เลือกเพศ</option>
-                                        <option value="ชาย (Male)">ชาย (Male)</option>
-                                        <option value="หญิง (Female)">หญิง (Female)</option>
-                                        <option value="ไม่ระบุ (Unspecified)">ไม่ระบุ (Unspecified)</option>
+                                        <option value="ชาย (Male)">ชาย</option>
+                                        <option value="หญิง (Female)">หญิง</option>
+                                        <option value="ไม่ระบุ (Unspecified)">ไม่ระบุ</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="field-group">
-                                <label for="sub-feedback">การรับข้อมูลฟีดแบค <span class="field-en">FEEDBACK</span> <span
+                                <label for="sub-feedback">การรับข้อมูลฟีดแบ๊ก <span
                                         class="required-mark">*</span></label>
                                 <div class="field-control select-control">
                                     <select id="sub-feedback" required>
-                                        <option value="" disabled selected>เลือกการรับข้อมูลฟีดแบค</option>
-                                        <option value="true">รับฟีดแบค (Receive)</option>
-                                        <option value="false">ไม่รับฟีดแบค (None)</option>
+                                        <option value="" disabled selected>เลือกการรับข้อมูลฟีดแบ๊ก</option>
+                                        <option value="true">รับฟีดแบ๊ก</option>
+                                        <option value="false">ไม่รับฟีดแบ๊ก</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="field-group field-group-full">
-                                <label for="sub-calib">Stim Calibration <span class="field-en">BEFORE STIMULATION</span> <span
+                                <label for="sub-calib">การปรับเทียบตัวกระตุ้น <span
                                         class="required-mark">*</span></label>
                                 <div class="field-control select-control">
                                     <select id="sub-calib" required>
-                                        <option value="" disabled selected>เลือกการ Calibrate ตัวกระตุ้น</option>
-                                        <option value="calibrate">Calibrate ก่อนการกระตุ้น (ใช้ตัวกระตุ้นตามผล Calibration)</option>
-                                        <option value="none">ไม่มี Calibrate ก่อนการกระตุ้น (ใช้รูปแบบเดิม 6 เงื่อนไข)</option>
+                                        <option value="" disabled selected>เลือกการปรับเทียบ</option>
+                                        <option value="calibrate">ปรับเทียบก่อนเริ่ม (ใช้ตัวกระตุ้นตามผลที่ปรับเทียบ)</option>
+                                        <option value="none">ไม่มีการปรับเทียบ (ใช้รูปแบบเดิม 6 เงื่อนไข)</option>
                                     </select>
                                 </div>
                             </div>

@@ -19,12 +19,11 @@ const Stage4Component = {
                                 </svg>
                             </div>
                             <div>
-                                <div class="text-[11px] font-bold tracking-wider text-[#087f8c]">PARTICIPANT DATA</div>
                                 <h2 class="text-lg font-bold text-[#14283f] leading-tight">ข้อมูลอาสาสมัครทั้งหมด</h2>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <input id="dm-search" type="search" placeholder="ค้นหารหัส..." oninput="DataManager.renderList()"
+                            <input id="dm-search" type="search" placeholder="ค้นหารหัส" oninput="DataManager.renderList()"
                                 class="px-3 py-2 rounded-xl border border-[#dfe7ed] bg-white text-sm font-mono w-40" />
                             <button type="button" onclick="DataManager.load()"
                                 class="px-3 py-2 rounded-xl bg-white border border-[#d9eded] text-[#076875] text-sm font-bold hover:bg-[#edf7f7] cursor-pointer">↻ รีเฟรช</button>

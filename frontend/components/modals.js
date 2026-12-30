@@ -1,7 +1,7 @@
 const ModalsComponent = {
     render() {
         return `
-        <!-- OVERLAY: มุมมองผู้ทดสอบเต็มจอ -->
+        <!-- OVERLAY: มุมมองอาสาสมัครเต็มจอ -->
         <div id="user-pov-modal" class="hidden fixed inset-0 z-50 bg-[#808080] flex items-center justify-center">
             <canvas id="user-pov-canvas" class="w-full h-full block"></canvas>
         </div>
@@ -18,21 +18,20 @@ const ModalsComponent = {
                         </svg>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">UNSAVED DATA WARNING</span>
                         <h3 class="text-base font-bold text-[#14283f]">ยังไม่ได้บันทึกข้อมูลการทดลอง</h3>
                     </div>
                 </div>
 
                 <div class="p-6 space-y-5">
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        คุณยังไม่ได้กดส่งออกข้อมูล (.csv) ของอาสาสมัคร <strong id="unsaved-sub-id-label" class="font-mono text-[#076875]">SUB-01</strong>
-                        หากดำเนินการต่อข้อมูลชุดนี้อาจไม่ถูกจัดเก็บในโฟลเดอร์ของคุณ
+                        คุณยังไม่ได้ส่งออกข้อมูล (.csv) ของอาสาสมัคร <strong id="unsaved-sub-id-label" class="font-mono text-[#076875]">SUB-01</strong>
+                        หากดำเนินการต่อข้อมูลชุดนี้อาจไม่ถูกบันทึก
                     </p>
 
                     <div class="flex flex-col gap-2.5">
                         <button type="button" onclick="exportAndProceedNewSubject()"
                             class="teal-gradient-btn w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
-                            <span>บันทึกข้อมูล (.csv) เดี๋ยวนี้ & ไปรายถัดไป</span>
+                            <span>ส่งออก (.csv) และไปรายถัดไป</span>
                         </button>
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="button" onclick="closeUnsavedWarningModal()"

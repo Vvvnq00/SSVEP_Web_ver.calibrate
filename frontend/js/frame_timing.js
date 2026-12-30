@@ -171,7 +171,7 @@ window.FrameTimingSink = window.FrameTimingSink || (() => {
         flat(rep) {
             if (!rep) return { ftRefreshHz: null, ftFrames: null, ftDroppedFrames: null, ftDroppedPct: null,
                 ftMaxFrameMs: null, ftTargetFreqHz: null, ftTargetEffHz: null, ftTargetHalfCycleFrames: "",
-                ftMaxFreqErrHz: null, ftEffHz: "", ftNote: "ไม่มีข้อมูลเฟรม (ไม่ได้เปิดจอผู้ทดสอบแยก)" };
+                ftMaxFreqErrHz: null, ftEffHz: "", ftNote: "ไม่มีข้อมูลเฟรม (ไม่ได้เปิดจออาสาสมัครแยก)" };
             return {
                 ftRefreshHz: rep.refreshHz, ftFrames: rep.frames, ftDroppedFrames: rep.droppedFrames,
                 ftDroppedPct: rep.droppedPct, ftMaxFrameMs: rep.maxFrameMs, ftTargetFreqHz: rep.targetFreqHz,

@@ -4,6 +4,9 @@ services/auth.py — เข้าระบบด้วยอีเมล + ท�
 - รหัสผ่านเก็บเป็น bcrypt hash (ไม่เก็บรหัสจริง)
 - เข้าระบบแล้วได้ cookie "ssvep_session" (HttpOnly, SameSite=Lax, Secure เมื่อ COOKIE_SECURE=1)
   ใน DB เก็บเฉพาะ sha256 ของ token
+- หลายบัญชีในเครื่องเดียว: หน้าเว็บเก็บ token ของแต่ละบัญชีไว้ (savedAccounts) แล้วส่ง "Authorization: Bearer <token>"
+  ของบัญชีที่ใช้อยู่มากับทุก API (มีสิทธิ์เหนือ cookie) ส่วน cookie ใช้กับการเปิดหน้าเว็บ / WebSocket
+- header "X-Team-Id" = ทีมที่แท็บนั้นเปิดอยู่ (กันข้อมูลลงผิดทีมเมื่อแท็บอื่นสลับทีม/บัญชี)
 - ทีมที่ใช้งานอยู่ = cookie "ssvep_team" (ตรวจว่าเป็นสมาชิกจริงทุกครั้ง; ไม่ใช่สมาชิก -> ใช้ทีมแรกของผู้ใช้)
 - AuthMiddleware (ASGI) ตรวจทุก request/WebSocket:
     /api/* ที่ไม่ใช่ /api/auth/* และ /api/health -> ต้องเข้าระบบ (401)
@@ -93,11 +96,30 @@ def set_login_cookies(response, token: str, team_id: Optional[int]) -> None:
     response.headers.append("set-cookie", cookie_header(SESSION_COOKIE, token, SESSION_DAYS * 86400))
     if team_id:
         response.headers.append("set-cookie", cookie_header(TEAM_COOKIE, str(team_id), SESSION_DAYS * 86400, False))
+    else:   # บัญชีนี้ยังไม่มีทีม -> ไม่ให้ค่าทีมของบัญชีก่อนหน้าค้างอยู่
+        response.headers.append("set-cookie", cookie_header(TEAM_COOKIE, "", 0, False))
 
 
 def clear_login_cookies(response) -> None:
     response.headers.append("set-cookie", cookie_header(SESSION_COOKIE, "", 0))
     response.headers.append("set-cookie", cookie_header(TEAM_COOKIE, "", 0, False))
+
+
+def bearer(value: Optional[str]) -> Optional[str]:
+    """ค่า header Authorization -> token หรือ None"""
+    v = (value or "").strip()
+    return v[7:].strip() or None if v[:7].lower() == "bearer " else None
+
+
+def request_token(request) -> Optional[str]:
+    """token ของ request (Bearer มีสิทธิ์เหนือ cookie)"""
+    return bearer(request.headers.get("authorization")) or request.cookies.get(SESSION_COOKIE)
+
+
+def active_team_ids(s, user_id: int) -> list:
+    """ทีมที่ผู้ใช้สังกัดอยู่ (ไม่รวมทีมที่ถูกลบ) เรียงตามลำดับที่เข้าร่วม"""
+    return list(s.execute(select(Membership.team_id).join(Team, Team.id == Membership.team_id).where(
+        Membership.user_id == user_id, Team.deleted_at.is_(None)).order_by(Membership.id)).scalars())
 
 
 def resolve(token: Optional[str], team_cookie: Optional[str]) -> Optional[Dict[str, Any]]:
@@ -111,8 +133,7 @@ def resolve(token: Optional[str], team_cookie: Optional[str]) -> Optional[Dict[s
         user = s.get(User, sess.user_id)
         if not user or not user.is_active:
             return None
-        team_ids = [m.team_id for m in s.execute(
-            select(Membership).where(Membership.user_id == user.id).order_by(Membership.id)).scalars()]
+        team_ids = active_team_ids(s, user.id)
         try:
             want = int(team_cookie) if team_cookie else None
         except ValueError:
@@ -123,8 +144,11 @@ def resolve(token: Optional[str], team_cookie: Optional[str]) -> Optional[Dict[s
 
 
 def is_member(s, team_id: int, user_id: int) -> bool:
-    return s.execute(select(Membership.id).where(Membership.team_id == team_id,
-                                                 Membership.user_id == user_id)).first() is not None
+    """เป็นสมาชิกจริง: ทีมยังไม่ถูกลบ และบัญชียังใช้งานอยู่ (is_active = 1)"""
+    return s.execute(select(Membership.id).join(Team, Team.id == Membership.team_id).join(
+        User, User.id == Membership.user_id).where(
+        Membership.team_id == team_id, Membership.user_id == user_id,
+        Team.deleted_at.is_(None), User.is_active.is_(True))).first() is not None
 
 
 # ---------------------------------------------------------------- อีเมล (ลืมรหัสผ่าน)
@@ -213,21 +237,27 @@ class AuthMiddleware:
         needs_auth = is_ws or (is_api and not path.startswith(PUBLIC_API)) or path in PROTECTED_PAGES
 
         if (is_ws or (is_api and method not in ("GET", "HEAD", "OPTIONS"))) and not _origin_ok(scope):
-            return await self._deny(scope, send, 403, "Origin ไม่ได้รับอนุญาต")
+            return await self._deny(scope, send, 403, "ไม่ได้รับอนุญาตให้เข้าถึง")
         if not needs_auth:
             return await self.app(scope, receive, send)
 
         ck = _cookies(scope)
         import asyncio
-        info = await asyncio.to_thread(resolve, ck.get(SESSION_COOKIE), ck.get(TEAM_COOKIE))
+        tok = bearer(_header(scope, b"authorization")) or ck.get(SESSION_COOKIE)
+        pinned = _header(scope, b"x-team-id")   # ทีมที่แท็บนั้นเปิดอยู่
+        info = await asyncio.to_thread(resolve, tok, pinned or ck.get(TEAM_COOKIE))
         if not info:
             if path in PROTECTED_PAGES:
                 return await self._redirect(send, "/login.html")
             return await self._deny(scope, send, 401, "กรุณาเข้าสู่ระบบ")
-        if not info["team_id"] and not path.startswith(("/api/account", "/api/teams", "/api/invitations")):
+        team_free = path.startswith(("/api/account", "/api/teams", "/api/invitations")) or path in ("/", "/index.html")
+        if not info["team_id"] and not team_free:
             if path in PROTECTED_PAGES:
-                return await self._redirect(send, "/login.html?noteam=1")
+                return await self._redirect(send, "/")   # หน้าหลักแสดง Empty State "ยังไม่มีทีม"
             return await self._deny(scope, send, 403, "ยังไม่ได้อยู่ในทีมใด — สร้างทีมหรือตอบรับคำเชิญก่อน")
+        if pinned and not team_free and str(info["team_id"]) != pinned.strip():
+            # ถูกนำออกจากทีมที่แท็บนี้เปิดอยู่ -> ไม่บันทึกลงทีมอื่นแทนโดยไม่รู้ตัว
+            return await self._deny(scope, send, 403, "คุณไม่ได้อยู่ในทีมที่เปิดอยู่แล้ว กรุณาโหลดหน้าใหม่")
         t1 = current_user.set(info)
         t2 = current_team.set(info["team_id"])
         try:

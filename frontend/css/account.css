@@ -1,0 +1,138 @@
+/* =========================================================================
+   เมนูบัญชี (Profile Dropdown) / หน้าต่างบัญชีและทีม / Empty State "ยังไม่มีทีม"
+   ใช้สีชุดเดียวกับธีมเดิม (theme.css, dark-mode.css)
+   ========================================================================= */
+:root {
+    --acc-surface: #ffffff; --acc-soft: #f1f5f9; --acc-input: #ffffff; --acc-line: #e2eaf0;
+    --acc-ink: #14283f; --acc-ink-2: #334155; --acc-muted: #64748b;
+    --acc-teal: #087f8c; --acc-teal-h: #076875; --acc-accent: #076875; --acc-tint: #edf7f7;
+    --acc-red: #be123c; --acc-red-bg: #fff1f2; --acc-shadow: 0 16px 40px rgba(15, 23, 42, .14);
+}
+html.dark {
+    --acc-surface: #16181c; --acc-soft: #202327; --acc-input: #000000; --acc-line: #2f3336;
+    --acc-ink: #e7e9ea; --acc-ink-2: #c9d1d9; --acc-muted: #8b98a5;
+    --acc-accent: #67d4c9; --acc-tint: rgba(8, 127, 140, .2);
+    --acc-red: #fda4af; --acc-red-bg: rgba(244, 33, 46, .14); --acc-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+}
+
+/* ---------- เมนู ---------- */
+.pm {
+    position: fixed; z-index: 70; width: 288px; padding: 6px; color: var(--acc-ink-2);
+    background: var(--acc-surface); border: 1px solid var(--acc-line); border-radius: 16px; box-shadow: var(--acc-shadow);
+    font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+}
+.pm-div { height: 1px; margin: 6px 4px; background: var(--acc-line); }
+.pm-item {
+    width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--acc-ink-2); font: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.pm-item:hover, .pm-item[aria-expanded="true"] { background: var(--acc-soft); }
+.pm-item:focus-visible, .acc-btn:focus-visible, .acc-x:focus-visible, .acc-add:focus-visible { outline: 2px solid var(--acc-teal); outline-offset: 1px; }
+.pm-item.is-red { color: var(--acc-red); }
+.pm-item.is-red:hover { background: var(--acc-red-bg); }
+.pm-item > svg { width: 18px; height: 18px; flex-shrink: 0; opacity: .75; }
+.pm-item > svg.pm-end { width: 16px; height: 16px; margin-left: auto; }
+.pm-item > svg.pm-tick { margin-left: auto; opacity: 1; color: var(--acc-accent); }
+.pm-txt { min-width: 0; flex: 1; }
+.pm-txt b, .pm-txt small { display: block; line-height: 1.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-txt b { color: var(--acc-ink); font-weight: 700; }
+.pm-txt small { color: var(--acc-muted); font-size: 13px; font-weight: 500; }
+.pm-ava {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+    background: var(--acc-teal); color: #fff; font-size: 14px; font-weight: 700;
+}
+.pm-group { position: relative; }
+.pm-sub { display: none; position: absolute; top: -6px; right: 100%; padding-right: 10px; width: 280px; }
+.pm-group.is-open > .pm-sub { display: block; }
+.pm-sub-in {
+    padding: 6px; max-height: min(420px, 70vh); overflow-y: auto;
+    background: var(--acc-surface); border: 1px solid var(--acc-line); border-radius: 16px; box-shadow: var(--acc-shadow);
+}
+.pm-sub.is-narrow { width: 190px; }
+.pm-empty { padding: 8px 10px; color: var(--acc-muted); font-size: 14px; }
+@media (max-width: 640px) {   /* จอแคบ: เมนูย่อยกางลงด้านล่างแทนด้านข้าง */
+    .pm { max-height: calc(100vh - 90px); overflow-y: auto; }
+    .pm-sub, .pm-sub.is-narrow { position: static; width: auto; padding: 4px 0 4px 14px; }
+    .pm-sub-in { box-shadow: none; border-radius: 12px; }
+}
+
+/* ---------- หน้าต่าง ---------- */
+.acc-overlay {
+    position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(15, 23, 42, .55); font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+}
+.acc-modal {
+    width: 100%; max-width: 480px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; outline: none;
+    background: var(--acc-surface); color: var(--acc-ink-2); border: 1px solid var(--acc-line); border-radius: 20px; box-shadow: var(--acc-shadow);
+}
+.acc-modal.is-small { max-width: 420px; }
+.acc-modal.is-wide { max-width: 580px; }
+.acc-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 0 24px; }
+.acc-modal-head h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--acc-ink); overflow-wrap: anywhere; }
+.acc-modal-body { padding: 12px 24px 24px; overflow-y: auto; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.acc-modal-body p { margin: 0 0 8px; }
+.acc-x {
+    width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: 10px;
+    background: transparent; color: var(--acc-muted); cursor: pointer;
+}
+.acc-x:hover { background: var(--acc-soft); color: var(--acc-ink); }
+.acc-x svg { width: 18px; height: 18px; }
+.acc-label { display: block; margin: 14px 0 6px; font-size: 14.5px; font-weight: 600; color: var(--acc-ink); }
+.acc-label:first-child { margin-top: 0; }
+.acc-input {
+    width: 100%; min-width: 0; height: 42px; padding: 0 13px; border: 1px solid var(--acc-line); border-radius: 11px;
+    background: var(--acc-input); color: var(--acc-ink); font: inherit; font-size: 15px;
+}
+.acc-input:focus { outline: none; border-color: var(--acc-teal); box-shadow: 0 0 0 3px rgba(8, 127, 140, .2); }
+.acc-input.is-bad { border-color: var(--acc-red); }
+.card .acc-input { background: var(--input); }   /* หน้าสมัคร: สีช่องเดียวกับช่องอื่นในหน้า */
+.acc-hint { font-size: 13.5px; color: var(--acc-muted); }
+.acc-msg { margin: 12px 0 0; padding: 10px 12px; border-radius: 11px; font-size: 14px; background: var(--acc-red-bg); color: var(--acc-red); }
+.acc-msg:empty { display: none; }
+.acc-row { display: flex; gap: 8px; align-items: center; }
+.acc-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.acc-btn {
+    min-height: 42px; padding: 8px 18px; border: 1px solid transparent; border-radius: 11px; flex-shrink: 0;
+    background: var(--acc-teal); color: #fff; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+}
+.acc-btn:hover { background: var(--acc-teal-h); }
+.acc-btn:disabled { opacity: .6; cursor: wait; }
+.acc-btn.is-plain { background: transparent; border-color: var(--acc-line); color: var(--acc-ink-2); }
+.acc-btn.is-plain:hover { background: var(--acc-soft); }
+.acc-btn.is-danger { background: #be123c; }
+.acc-btn.is-danger:hover { background: #9f1239; }
+.acc-btn.is-danger-plain { background: transparent; border-color: var(--acc-line); color: var(--acc-red); }
+.acc-btn.is-danger-plain:hover { background: var(--acc-red-bg); }
+.acc-btn.is-sm { min-height: 34px; padding: 4px 12px; font-size: 13.5px; border-radius: 9px; }
+.acc-sec { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--acc-line); }
+.acc-sec > h4 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--acc-ink); }
+.acc-person { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.acc-person + .acc-person { border-top: 1px solid var(--acc-line); }
+.acc-person .acc-btns { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.acc-tag { display: inline; padding: 1px 7px; border-radius: 6px; background: var(--acc-tint); color: var(--acc-accent); font-size: 12.5px; font-weight: 700; }
+.acc-list { margin: 0 0 10px; padding-left: 20px; list-style: disc; }
+.acc-emails { display: grid; gap: 8px; }
+.acc-email-row { display: flex; gap: 6px; align-items: center; }
+.acc-add {
+    margin-top: 6px; padding: 6px 4px; border: 0; border-radius: 8px; background: none; color: var(--acc-accent);
+    font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+}
+.acc-add:hover { text-decoration: underline; }
+.acc-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
+.acc-toggle b { display: block; font-size: 14.5px; color: var(--acc-ink); }
+.acc-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.acc-toggle i { position: relative; width: 44px; height: 26px; flex-shrink: 0; border-radius: 99px; background: #94a3b8; transition: background-color .15s; }
+.acc-toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.acc-toggle input:checked + i { background: var(--acc-teal); }
+.acc-toggle input:checked + i::after { transform: translateX(18px); }
+.acc-toggle input:focus-visible + i { outline: 2px solid var(--acc-teal); outline-offset: 2px; }
+
+/* ---------- ยังไม่มีทีม ---------- */
+#no-team-state { display: none; }
+body.no-team #no-team-state { display: flex; flex: 1; align-items: center; justify-content: center; padding: 40px 20px; }
+body.no-team #app-main-container { display: none; }
+body.no-team .stage-nav { opacity: .4; pointer-events: none; }
+.nt-card { max-width: 460px; text-align: center; font-family: 'Noto Sans Thai', 'Inter', sans-serif; color: var(--acc-ink-2); }
+.nt-card > svg { display: block; width: 56px; height: 56px; margin: 0 auto; color: var(--acc-accent); }
+.nt-card h2 { margin: 14px 0 6px; font-size: 22px; font-weight: 700; color: var(--acc-ink); }
+.nt-card p { margin: 0 0 20px; font-size: 15.5px; line-height: 1.6; color: var(--acc-muted); }

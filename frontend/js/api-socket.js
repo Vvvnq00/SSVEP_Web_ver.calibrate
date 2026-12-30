@@ -228,6 +228,8 @@ function applyEEGQualityBadge(qBadge, isConnected, signalQualityOk, avgQualityPc
 }
 
 function initEEGWebSocket() {
+    // ยังไม่มีทีม: server ไม่รับการเชื่อมต่อ -> รอจนกว่าจะสร้างทีม / ตอบรับคำเชิญ (หน้าโหลดใหม่เอง)
+    if (typeof AuthUI !== "undefined" && AuthUI.noTeam()) return;
     if (eegSocket && (eegSocket.readyState === WebSocket.OPEN || eegSocket.readyState === WebSocket.CONNECTING)) {
         return;
     }
@@ -607,6 +609,6 @@ async function exportSeparatedITRCSV(type = "trial") {
     downloadCSVBlob(filename, csvContent);
 
     if (typeof showToast === "function") {
-        showToast(`ส่งออกไฟล์ ${filename} เรียบร้อยแล้ว`);
+        showToast(`ส่งออก ${filename} เรียบร้อยแล้ว`);
     }
 }

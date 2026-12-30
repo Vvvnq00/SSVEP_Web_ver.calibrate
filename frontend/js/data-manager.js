@@ -166,7 +166,7 @@ const DataManager = (() => {
         return `
             <tr class="border-t border-[#edf1f4] hover:bg-[#f4fafa] cursor-pointer" onclick="DataManager.openDetail('${pid}')">
                 <td class="py-2.5 px-4 font-mono font-bold text-[#076875]">${pid}${p.registered_file ? "" : ` <span class="text-[10px] font-normal text-amber-700" title="ยังไม่มีไฟล์ลงทะเบียน — ข้อมูลดึงจากไฟล์อื่น">*</span>`}</td>
-                <td class="py-2.5 px-4 text-xs">${esc(r.age ?? "—")} ปี • ${esc(r.gender ?? "—")}<br><span class="text-slate-500">${yesNo(r.receive_feedback, "รับฟีดแบค", "ไม่รับฟีดแบค")} • ${yesNo(r.calibrate_first, "Calibrate", "ไม่ Calibrate")}</span></td>
+                <td class="py-2.5 px-4 text-xs">${esc(r.age ?? "—")} ปี • ${esc(String(r.gender ?? "—").replace(/ \(.*\)$/, ""))}<br><span class="text-slate-500">${yesNo(r.receive_feedback, "รับฟีดแบ๊ก", "ไม่รับฟีดแบ๊ก")} • ${yesNo(r.calibrate_first, "ปรับเทียบ", "ไม่ปรับเทียบ")}</span></td>
                 <td class="py-2.5 px-4 text-xs font-mono">${(p.dates || []).map(esc).join("<br>") || "—"}</td>
                 <td class="py-2.5 px-4 text-xs font-mono">${fmtTime(p.last_modified)}</td>
                 <td class="py-2.5 px-4 text-xs font-mono text-right">${p.file_count ?? 0}</td>
@@ -230,10 +230,10 @@ const DataManager = (() => {
                     <input id="dm-age" type="number" min="1" max="120" value="${esc(r.age ?? "")}" class="${sel} font-mono"></label>
                 <label class="text-[13px] font-bold text-slate-500">เพศ
                     <select id="dm-gender" class="${sel}">${r.gender ? "" : unknown(r.gender)}
-                        ${["ชาย (Male)", "หญิง (Female)", "ไม่ระบุ (Unspecified)"].map(v => opt(v, v, r.gender)).join("")}</select></label>
-                <label class="text-[13px] font-bold text-slate-500">การรับฟีดแบค
+                        ${["ชาย (Male)", "หญิง (Female)", "ไม่ระบุ (Unspecified)"].map(v => opt(v, v.replace(/ \(.*\)$/, ""), r.gender)).join("")}</select></label>
+                <label class="text-[13px] font-bold text-slate-500">การรับฟีดแบ๊ก
                     <select id="dm-feedback" class="${sel}">${unknown(r.receive_feedback)}
-                        ${opt("true", "รับฟีดแบค", r.receive_feedback)}${opt("false", "ไม่รับฟีดแบค", r.receive_feedback)}</select></label>
+                        ${opt("true", "รับฟีดแบ๊ก", r.receive_feedback)}${opt("false", "ไม่รับฟีดแบ๊ก", r.receive_feedback)}</select></label>
                 <label class="text-[13px] font-bold text-slate-500">Stim Calibration
                     <select id="dm-calib" class="${sel}">${unknown(r.calibrate_first)}
                         ${opt("true", "Calibrate ก่อนการกระตุ้น", r.calibrate_first)}${opt("false", "ไม่มี Calibrate", r.calibrate_first)}</select></label>

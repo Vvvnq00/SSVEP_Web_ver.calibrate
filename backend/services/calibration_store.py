@@ -65,7 +65,7 @@ EDITABLE_TRIAL_FIELDS = {
     "data_gap", "max_gap_s",
     "history",   # ผลวัดทุกรอบ (ใช้หาค่าเฉลี่ยตอน Fallback)
     "last_seq",  # ลำดับที่วัดจริงครั้งล่าสุด (ลำดับ Trial สุ่มแยกรายคน)
-    # จังหวะเฟรมของจอผู้ทดสอบ (frame_timing.js)
+    # จังหวะเฟรมของจออาสาสมัคร (frame_timing.js)
     "ftRefreshHz", "ftFrames", "ftDroppedFrames", "ftDroppedPct", "ftMaxFrameMs", "ftTargetFreqHz",
     "ftTargetEffHz", "ftTargetHalfCycleFrames", "ftMaxFreqErrHz", "ftEffHz", "ftNote",
 }
@@ -250,7 +250,7 @@ class CalibrationStore:
             except PermissionError:
                 self._pending = True
                 self.excel_status = {"state": "pending",
-                                     "message": f"ไฟล์ {self.xlsx_path.name} ถูกเปิดค้างอยู่ ระบบจะบันทึกให้อัตโนมัติเมื่อปิดไฟล์ (ข้อมูลไม่หาย)",
+                                     "message": f"ไฟล์ {self.xlsx_path.name} กำลังถูกใช้งาน ระบบจะบันทึกให้อัตโนมัติเมื่อปิดไฟล์",
                                      "saved_at": self.excel_status.get("saved_at"),
                                      "path": str(self.xlsx_path)}
             except Exception as e:  # pragma: no cover

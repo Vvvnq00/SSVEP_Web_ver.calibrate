@@ -131,7 +131,7 @@ class SessionLogger:
                 "Default_Threshold": t.get("defaultThreshold", 0.20),
                 "Trial_End_Time": t.get("trialEndTime", "-"),
                 **method_cols,
-                # ข้อ 12: จังหวะเฟรมของจอผู้ทดสอบ (วัดใน subject_display ระหว่างกระพริบ)
+                # ข้อ 12: จังหวะเฟรมของจออาสาสมัคร (วัดใน subject_display ระหว่างกระพริบ)
                 "Display_Refresh_Hz": t.get("ftRefreshHz"),
                 "Dropped_Frames": t.get("ftDroppedFrames"),
                 "Dropped_Frames_Pct": t.get("ftDroppedPct"),

@@ -84,7 +84,7 @@ const EyeTrackerClient = {
             detectionRatePct: 0,
             closedSec: 0,
             totalSec: 0,
-            sourceLabel: this.isCamRunning ? "เริ่มวัดค่าใหม่ (Reset)" : "รอเปิดกล้อง"
+            sourceLabel: this.isCamRunning ? "เริ่มวัดค่าใหม่" : "รอเปิดกล้อง"
         });
     },
 
@@ -757,7 +757,7 @@ const EyeTrackerClient = {
         }
         if (pctSubEl) {
             pctSubEl.textContent = warmup.isWarmup
-                ? `(ปรับฐาน ${warmup.remainingSec} วิ)`
+                ? `(ปรับฐาน ${warmup.remainingSec} วินาที)`
                 : `(${pct.toFixed(1)}%)`;
         }
         if (statusEl) {
@@ -783,7 +783,7 @@ const EyeTrackerClient = {
             if (!this.isCamRunning) {
                 behaviorEl.textContent = "Camera Off";
             } else if (!detected) {
-                behaviorEl.textContent = "ไม่พบใบหน้า (Searching...)";
+                behaviorEl.textContent = "ไม่พบใบหน้า (กำลังค้นหา...)";
             } else {
                 behaviorEl.textContent = `${eyeState} (EAR ${ear.toFixed(2)})`;
             }

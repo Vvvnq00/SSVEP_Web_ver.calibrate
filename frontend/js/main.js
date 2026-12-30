@@ -27,7 +27,7 @@ function navigateToStage(stageNum) {
     });
 
     // อัปเดตสถานะและล็อกขนาดปุ่มขั้นตอนด้านบนให้คงที่ (!text-sm font-bold)
-    [1, 2, 3, 4, 5].forEach(num => {
+    [1, 2, 3, 4].forEach(num => {
         const btn = document.getElementById(`step-btn-${num}`);
         if (!btn) return;
         btn.className = (num === stageNum)
@@ -60,8 +60,6 @@ function navigateToStage(stageNum) {
             MonitorCharts.drawEEG(eegCanvas);
         }
 
-    } else if (stageNum === 5) {
-        if (typeof AuthUI !== "undefined") AuthUI.renderSettings();
     } else if (stageNum === 4) {
         if (typeof DataManager !== "undefined") DataManager.load();
     } else if (stageNum === 3) {
@@ -131,7 +129,7 @@ function validateSubIdField() {
             msg.textContent = "กรุณากรอกรหัสอาสาสมัครต่อจาก SUB- ก่อนดำเนินการต่อ";
             msg.style.color = "#b91c1c";
         } else if (dup) {
-            msg.textContent = `⚠ รหัส ${dup.id} มีอยู่ในระบบแล้ว (${describeDuplicate(dup)}) — ตรวจสอบว่าไม่ได้พิมพ์ซ้ำกับคนอื่น`;
+            msg.textContent = `⚠ รหัส ${dup.id} ถูกใช้งานแล้ว`;
             msg.style.color = "#b45309";
         }
         msg.style.display = showEmpty || dup ? "block" : "none";
@@ -245,10 +243,10 @@ function handleStage1Submit(e) {
         StimCalibration.onSubjectChanged();
     }
 
-    const fbLabel = receiveFeedback ? "รับฟีดแบค" : "ไม่รับฟีดแบค";
+    const fbLabel = receiveFeedback ? "รับฟีดแบ๊ก" : "ไม่รับฟีดแบ๊ก";
     const calLabel = calibrateFirst ? "Calibrate ก่อนการกระตุ้น" : "ไม่มี Calibrate";
     document.getElementById("disp-sub-id").textContent = state.subject.id;
-    document.getElementById("disp-sub-meta").textContent = `• ${state.subject.age} ปี • ${state.subject.gender} • ${fbLabel} • ${calLabel}`;
+    document.getElementById("disp-sub-meta").textContent = `• ${state.subject.age} ปี • ${String(state.subject.gender).replace(/ \(.*\)$/, "")} • ${fbLabel} • ${calLabel}`;
     showToast(`บันทึกข้อมูลอาสาสมัคร ${state.subject.id} (${fbLabel} • ${calLabel}) เรียบร้อย`);
     navigateToStage(2);
     // เด้งไปแท็บตามที่เลือก: Calibrate -> Stim Calibration | ไม่มี Calibrate -> Monitor
@@ -348,8 +346,7 @@ function mountAppComponents() {
             Stage1Component.render(),
             Stage2Component.render(),
             Stage3Component.render(),
-            (typeof Stage4Component !== "undefined" ? Stage4Component.render() : ""),
-            (typeof AuthUI !== "undefined" ? AuthUI.sectionHTML() : "")
+            (typeof Stage4Component !== "undefined" ? Stage4Component.render() : "")
         ].join("\n");
     }
 

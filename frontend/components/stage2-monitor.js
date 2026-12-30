@@ -1,6 +1,6 @@
 /**
  * components/stage2-monitor.js
- * แท็บ Monitor: ควบคุมการทดลอง, EEG, จอผู้ทดสอบ, Prediction Log, ตรวจจับดวงตา/PERCLOS
+ * แท็บ Monitor: ควบคุมการทดลอง, EEG, จออาสาสมัคร, Prediction Log, ตรวจจับดวงตา/PERCLOS
  * ต้องโหลดหลัง js/stage2-tabs.js และ components/stage2-workspace.js ใน index.html
  */
 Stage2Tabs.register({
@@ -13,7 +13,7 @@ Stage2Tabs.register({
         if (document.getElementById("stage2-monitor-panel")) return;
         section.insertAdjacentHTML("beforeend", `
         <div id="stage2-monitor-panel" data-s2-tab="monitor" class="space-y-4">
-                <!-- ครึ่งบน: ซ้าย (ควบคุมชุดการทดลอง 4 คอลัมน์) | ขวา (EEG + จอผู้ทดสอบ + Prediction Log 8 คอลัมน์) -->
+                <!-- ครึ่งบน: ซ้าย (ควบคุมชุดการทดลอง 4 คอลัมน์) | ขวา (EEG + จออาสาสมัคร + Prediction Log 8 คอลัมน์) -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                     <!-- คอลัมน์ซ้าย: ควบคุมชุดการทดลอง -->
                     <div class="lg:col-span-4 flex">
@@ -23,7 +23,6 @@ Stage2Tabs.register({
                                 <div class="border-b border-[#edf1f4] pb-2.5 space-y-2">
                                     <div class="flex items-start justify-between gap-2">
                                         <div>
-                                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#087f8c]">PROTOCOL CONSOLE</span>
                                             <h3 class="font-bold text-[#14283f] text-base mt-0.5">ควบคุมชุดการทดลอง</h3>
                                         </div>
                                         <span id="protocol-progress-label"
@@ -43,7 +42,6 @@ Stage2Tabs.register({
                                             <span class="font-mono text-[11px] font-bold text-[#087f8c] bg-[#eaf5f5] border border-[#d4ebeb] px-2 py-0.5 rounded">01</span>
                                             <label class="text-sm font-bold text-[#1e324a]">รูปแบบตัวกระตุ้น</label>
                                         </div>
-                                        <span class="text-[11px] font-bold tracking-widest text-slate-400">PATTERN</span>
                                     </div>
                                     <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#f1f5f9] border border-[#e2e8f0]">
                                         <button type="button" onclick="selectPattern('Checkerboard')" id="pat-Checkerboard"
@@ -68,7 +66,6 @@ Stage2Tabs.register({
                                             <span class="font-mono text-[11px] font-bold text-[#087f8c] bg-[#eaf5f5] border border-[#d4ebeb] px-2 py-0.5 rounded">02</span>
                                             <label class="text-sm font-bold text-[#1e324a]">ชุดความถี่การกระตุ้น</label>
                                         </div>
-                                        <span class="text-[11px] font-bold tracking-widest text-slate-400">FREQUENCY</span>
                                     </div>
                                     <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#f1f5f9] border border-[#e2e8f0]">
                                         <button type="button" onclick="setFreqMode('single')" id="mode-single-btn"
@@ -95,7 +92,7 @@ Stage2Tabs.register({
                                     <div class="flex items-center justify-between gap-1.5 flex-wrap">
                                         <div class="flex items-center gap-1.5">
                                             <span class="font-mono text-[11px] font-bold text-[#087f8c] bg-[#eaf5f5] border border-[#d4ebeb] px-2 py-0.5 rounded">03</span>
-                                            <label for="total-trials-input" class="text-sm font-bold text-[#1e324a]">จำนวนรอบต่อชุด (Trials)</label>
+                                            <label for="total-trials-input" class="text-sm font-bold text-[#1e324a]">จำนวนรอบต่อชุด</label>
                                         </div>
                                         <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[#f1f5f9] border border-[#e2e8f0]" id="quick-trial-btns">
                                             <button type="button" onclick="setQuickTrials(30)" data-trials="30" class="quick-trial-btn px-2.5 py-0.5 text-xs font-mono font-semibold rounded-md text-slate-500 hover:text-slate-800 cursor-pointer transition-all">30</button>
@@ -113,7 +110,7 @@ Stage2Tabs.register({
     
                                         <div class="col-span-7 bg-gradient-to-r from-[#edf7f7] to-[#f4fafa] border border-[#cbe6e7] rounded-xl px-3.5 py-1.5 flex flex-col justify-center">
                                             <span class="text-[11px] font-semibold text-slate-500 leading-none">เวลารวมโดยประมาณ</span>
-                                            <span id="estimated-duration-text" class="font-mono text-sm font-bold text-[#076875] mt-1 leading-none">13 นาที 0 วิ</span>
+                                            <span id="estimated-duration-text" class="font-mono text-sm font-bold text-[#076875] mt-1 leading-none">13 นาที 0 วินาที</span>
                                         </div>
                                     </div>
     
@@ -129,25 +126,25 @@ Stage2Tabs.register({
                                                 <span class="text-xs font-bold text-[#334155]">ตั้งค่าช่วงเวลาต่อรอบ</span>
                                             </div>
                                             <span id="timing-summary-pill" class="font-mono text-[11px] font-bold text-[#076875] bg-white px-2 py-0.5 rounded-lg border border-[#d4ebeb] shadow-2xs shrink-0">
-                                                รวม 13.0 วิ/รอบ
+                                                รวม 13.0 วินาที/รอบ
                                             </span>
                                         </div>
     
                                         <div class="grid grid-cols-3 gap-1.5">
                                             <div class="bg-white p-2 rounded-lg border border-[#e2e8f0] focus-within:border-[#087f8c] transition-all shadow-2xs">
-                                                <label for="dur-cue" class="block text-[11px] font-semibold text-slate-500">Cue (วิ)</label>
+                                                <label for="dur-cue" class="block text-[11px] font-semibold text-slate-500">คิว (วินาที)</label>
                                                 <input type="number" id="dur-cue" value="1.0" step="0.2" min="0.2" max="5"
                                                     oninput="updateTimingSummary()" onchange="updateTimingSummary()"
                                                     class="w-full font-mono text-sm font-bold text-[#14283f] focus:outline-none mt-0.5" />
                                             </div>
                                             <div class="bg-white p-2 rounded-lg border border-[#087f8c]/50 ring-1 ring-[#087f8c]/10 focus-within:border-[#087f8c] transition-all shadow-2xs">
-                                                <label for="dur-flicker" class="block text-[11px] font-bold text-[#087f8c]">กระตุ้น (วิ)</label>
+                                                <label for="dur-flicker" class="block text-[11px] font-bold text-[#087f8c]">กระตุ้น (วินาที)</label>
                                                 <input type="number" id="dur-flicker" value="6.0" step="0.5" min="0.5" max="10"
                                                     oninput="updateTimingSummary()" onchange="updateTimingSummary()"
                                                     class="w-full font-mono text-sm font-bold text-[#076875] focus:outline-none mt-0.5" />
                                             </div>
                                             <div class="bg-white p-2 rounded-lg border border-[#e2e8f0] focus-within:border-[#087f8c] transition-all shadow-2xs">
-                                                <label for="dur-rest" class="block text-[11px] font-semibold text-slate-500">พัก (วิ)</label>
+                                                <label for="dur-rest" class="block text-[11px] font-semibold text-slate-500">พัก (วินาที)</label>
                                                 <input type="number" id="dur-rest" value="6.0" step="0.5" min="0.5" max="15"
                                                     oninput="updateTimingSummary()" onchange="updateTimingSummary()"
                                                     class="w-full font-mono text-sm font-bold text-[#14283f] focus:outline-none mt-0.5" />
@@ -189,7 +186,7 @@ Stage2Tabs.register({
                             </div>
                         </div>
                     </div>
-                    <!-- คอลัมน์ขวา: กราฟ EEG + จอผู้ทดสอบ + รายงานผล -->
+                    <!-- คอลัมน์ขวา: กราฟ EEG + จออาสาสมัคร + รายงานผล -->
                     <div class="lg:col-span-8 flex flex-col justify-between gap-4">
                         <!-- แถวบน: สัญญาณคลื่นไฟฟ้าสมอง -->
                         <div class="clinical-card p-4 flex flex-col gap-3">
@@ -204,7 +201,7 @@ Stage2Tabs.register({
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <h2 class="text-base font-bold text-[#14283f]">สัญญาณคลื่นไฟฟ้าสมอง (Unicorn Core 4)</h2>
                                         </div>
-                                        <p class="text-xs font-medium text-slate-600 mt-0.5">ตรวจสอบเสถียรภาพอิเล็กโทรดและคลื่น SSVEP แบบเรียลไทม์ (Pz, O1, O2 • 4–45 Hz)</p>
+                                        <p class="text-xs font-medium text-slate-600 mt-0.5">ตรวจสอบเสถียรภาพอิเล็กโทรดและคลื่น SSVEP แบบเรียลไทม์ </p>
                                     </div>
                                 </div>
     
@@ -261,9 +258,9 @@ Stage2Tabs.register({
                             </div>
                         </div>
     
-                        <!-- แถวล่างของคอลัมน์ขวา: ภาพจำลองจอผู้ทดสอบ คู่กับ รายงานผลการจำแนก -->
+                        <!-- แถวล่างของคอลัมน์ขวา: ภาพจำลองจออาสาสมัคร คู่กับ รายงานผลการจำแนก -->
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch flex-1">
-                            <!-- การ์ดซ้าย: ภาพจำลองจอผู้ทดสอบ -->
+                            <!-- การ์ดซ้าย: ภาพจำลองจออาสาสมัคร -->
                             <div class="md:col-span-6 clinical-card p-4 flex flex-col gap-3">
                                 <div class="flex items-center justify-between gap-2 border-b border-[#edf1f4] pb-2.5 shrink-0">
                                     <div class="flex items-center gap-2 min-w-0">
@@ -274,7 +271,7 @@ Stage2Tabs.register({
                                             </svg>
                                         </div>
                                         <div class="min-w-0">
-                                            <h3 class="text-sm font-bold text-[#14283f] truncate">ภาพจำลองจอผู้ทดสอบ</h3>
+                                            <h3 class="text-sm font-bold text-[#14283f] truncate">ภาพจำลองจออาสาสมัคร</h3>
                                         </div>
                                     </div>
     
@@ -299,7 +296,7 @@ Stage2Tabs.register({
                                     <div class="flex items-center gap-2 min-w-0">
                                         <span class="w-2.5 h-2.5 rounded-full bg-[#087f8c] shrink-0"></span>
                                         <div class="min-w-0">
-                                            <h3 class="text-sm font-bold text-[#14283f] truncate">รายงานผลการจำแนก (Prediction Log)</h3>
+                                            <h3 class="text-sm font-bold text-[#14283f] truncate">รายงานผลการจำแนก</h3>
                                         </div>
                                     </div>
     
@@ -352,7 +349,7 @@ Stage2Tabs.register({
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="text-sm font-bold text-[#14283f]">ตรวจจับดวงตา & PERCLOS (Vigilance Level)</h3>
+                                <h3 class="text-sm font-bold text-[#14283f]">ตรวจจับดวงตา & PERCLOS</h3>
                             </div>
                         </div>
     
@@ -441,10 +438,10 @@ Stage2Tabs.register({
                         <!-- กล่องที่ 3: สถานะและค่า Threshold / Calibration ที่ใช้งานอยู่ -->
                         <div class="flex-1 bg-[#f8fafb] border border-[#e3eaf0] rounded-xl px-4 py-2.5 flex flex-col justify-center">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-semibold text-slate-500">สถานะ / ค่า Threshold คาลิเบต</span>
+                                <span class="text-[11px] font-semibold text-slate-500">สถานะ / เกณฑ์การปรับเทียบ</span>
                                 <span id="eye-cal-status-badge"
                                     class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                    ยังไม่คาลิเบต
+                                    ยังไม่ปรับเทียบ
                                 </span>
                             </div>
                             <div id="eye-cal-threshold-disp" class="font-mono text-sm sm:text-base font-bold text-[#14283f] mt-1">
@@ -459,7 +456,7 @@ Stage2Tabs.register({
     },
 
     onShow() {
-        // กลับมาแท็บ Monitor: จอผู้ทดสอบแสดงหน้าพร้อมกระตุ้นจริง (Spacebar = เต็มจอ + เริ่มการกระตุ้น)
+        // กลับมาแท็บ Monitor: จออาสาสมัครแสดงหน้าพร้อมกระตุ้นจริง (Spacebar = เต็มจอ + เริ่มการกระตุ้น)
         if (typeof currentRenderState !== "undefined" && currentRenderState && currentRenderState.calibMode && !state.isRunning) {
             currentRenderState = { phase: "IDLE", isRunning: false, pattern: state.config?.pattern };
         }

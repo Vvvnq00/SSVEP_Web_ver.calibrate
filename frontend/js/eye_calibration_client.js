@@ -1,11 +1,11 @@
 /**
  * Individual Eye Calibration Client (Fixed-Size Horizontal Card UI + Dual-Screen Sync + Color Feedback + Step Icons)
- * - ซิงก์สถานะการคาลิเบตตาไปยังหน้าจอผู้ทดสอบ (externalSubjectWin) แบบเรียลไทม์
+ * - ซิงก์สถานะการปรับเทียบตาไปยังหน้าจออาสาสมัคร (externalSubjectWin) แบบเรียลไทม์
  * - เปลี่ยนสีพื้นหลังอัตโนมัติ:
  *     • สีเหลือง (Amber) = กำลังวัด / เตรียมตัว
  *     • สีเขียว (Emerald) = เสร็จสิ้นขั้นตอน / ผ่าน (PASS)
  *     • สีแดง (Rose) = ขั้นที่ 4 ช่วงหลับตา (Validation - Closed)
- * - เพิ่มไอคอนประกอบคำอธิบายในทุกขั้นตอน (1–4) ทั้งจอผู้วิจัยและจอผู้ทดสอบ
+ * - เพิ่มไอคอนประกอบคำอธิบายในทุกขั้นตอน (1–4) ทั้งจอผู้วิจัยและจออาสาสมัคร
  */
 const EyeCalibrationClient = {
     isOpen: false,
@@ -51,7 +51,7 @@ const EyeCalibrationClient = {
         1: {
             short: "จัดตำแหน่ง",
             title: "1. ตรวจสอบกล้องและตำแหน่ง",
-            subtitle: "(Camera Check)",
+            subtitle: "",
             desc: "มองตรงไปที่กล้อง ปรับระยะห่างให้ใบหน้าและดวงตาทั้งสองข้างอยู่ในกรอบชัดเจน (5 วินาที)",
             measureSec: 5,
             btnLabel: "เริ่มขั้นที่ 1",
@@ -60,7 +60,7 @@ const EyeCalibrationClient = {
         2: {
             short: "ลืมตา",
             title: "2. วัดค่าตาเปิด",
-            subtitle: "(Open Eyes)",
+            subtitle: "",
             desc: "ลืมตาปกติและมองตรงไปที่กล้องค้างไว้ (10 วินาที)",
             measureSec: 10,
             btnLabel: "เริ่มขั้นที่ 2",
@@ -69,7 +69,7 @@ const EyeCalibrationClient = {
         3: {
             short: "หลับตา",
             title: "3. วัดค่าตาปิด",
-            subtitle: "(Closed Eyes)",
+            subtitle: "",
             desc: "หลับตาให้สนิทค้างไว้ (5 วินาที)",
             measureSec: 5,
             btnLabel: "เริ่มขั้นที่ 3",
@@ -78,7 +78,7 @@ const EyeCalibrationClient = {
         4: {
             short: "ทดสอบ",
             title: "4. ทดสอบความแม่นยำ",
-            subtitle: "(Validation)",
+            subtitle: "",
             desc: "ทดสอบลืมตา 5 วินาที และหลับตา 5 วินาทีตามคำแนะนำบนหน้าจอ",
             measureSec: 10,
             btnLabel: "เริ่มขั้นที่ 4",
@@ -258,7 +258,7 @@ const EyeCalibrationClient = {
     },
 
     // =========================================================================
-    // Dual-Screen Sync: ส่งหน้าคาลิเบตตาไปแสดงบนจอผู้ทดสอบ (externalSubjectWin)
+    // Dual-Screen Sync: ส่งหน้าปรับเทียบตาไปแสดงบนจออาสาสมัคร (externalSubjectWin)
     // =========================================================================
     getSubjectWin() {
         if (typeof isDualScreenActive === "function" && isDualScreenActive() && typeof externalSubjectWin !== "undefined" && externalSubjectWin && !externalSubjectWin.closed) {
@@ -690,20 +690,20 @@ const EyeCalibrationClient = {
         if (step === 4 && this.subMode === "MEASURE") {
             if (this.valPhase === "OPEN") {
                 titleText = "ทดสอบ: ลืมตาปกติ";
-                subText = "(Validation - Open)";
+                subText = "";
                 descText = "ลืมตามองตรงไปที่กล้อง 5 วินาที";
                 iconType = "eye-open";
                 countColor = dark ? "#fcd34d" : "#b45309";
             } else {
                 titleText = "ทดสอบ: หลับตาสนิท";
-                subText = "(Validation - Closed)";
+                subText = "";
                 descText = "หลับตาให้สนิทค้างไว้ 5 วินาที";
                 iconType = "eye-closed";
                 countColor = dark ? "#fda4af" : "#e11d48";
             }
         } else if (step === 5 && this.result) {
             const isPass = this.result.calibration_status === "PASS";
-            titleText = isPass ? "คาลิเบตสำเร็จ (PASS)" : "ไม่ผ่านเกณฑ์ (FAIL)";
+            titleText = isPass ? "ปรับเทียบสำเร็จ" : "ไม่ผ่านเกณฑ์";
             subText = isPass
                 ? `Threshold L: ${this.result.left_ear_threshold.toFixed(3)} / R: ${this.result.right_ear_threshold.toFixed(3)}`
                 : "ไม่ผ่านเกณฑ์คุณภาพ";
@@ -952,7 +952,6 @@ const EyeCalibrationClient = {
                                 <div id="cal-step-big-icon" class="w-16 h-16 rounded-2xl bg-[#edf7f7] dark:bg-zinc-800/80 border border-[#cde6e6] dark:border-zinc-700 flex items-center justify-center mb-1"></div>
                                 <h3 id="cal-phase-title" class="text-xl font-bold leading-snug tracking-tight ${t.title}">
                                     1. ตรวจสอบกล้องและตำแหน่ง
-                                    <span class="block text-sm font-semibold mt-1 ${t.subtitle}">(Camera Check)</span>
                                 </h3>
                                 <p id="cal-phase-desc" class="text-sm font-medium leading-relaxed max-w-md mx-auto ${t.desc}">
                                     มองตรงไปที่กล้อง ปรับระยะห่างให้ใบหน้าและดวงตาทั้งสองข้างอยู่ในกรอบชัดเจน (5 วินาที)
@@ -972,7 +971,7 @@ const EyeCalibrationClient = {
                                             Calibration Complete
                                         </h3>
                                         <p id="cal-sum-subtitle" class="text-xs font-bold mt-0.5 ${t.subtitle}">
-                                            สรุปผลการคาลิเบต
+                                            สรุปผลการปรับเทียบ
                                         </p>
                                     </div>
                                 </div>
@@ -1252,7 +1251,7 @@ const EyeCalibrationClient = {
             EyeTrackerClient.applyCalibratedThresholds(0.20, 0.20);
         }
         if (typeof showToast === "function") {
-            showToast("ใช้ค่ามาตรฐาน Default Threshold (0.20) แล้ว");
+            showToast("ใช้ค่ามาตรฐาน (0.20) แล้ว");
         }
 
         const cb = this.onCompleteCallback;
@@ -1461,7 +1460,7 @@ const EyeCalibrationClient = {
         if (btn) btn.textContent = `กำลังวัด (${step}/4)...`;
 
         if (step === 4) {
-            if (titleEl) titleEl.innerHTML = `ทดสอบ: ลืมตาปกติ<span class="block text-sm font-semibold mt-1 ${t.subtitle}">(Validation - Open)</span>`;
+            if (titleEl) titleEl.innerHTML = `ทดสอบ: ลืมตาปกติ`;
             if (descEl) descEl.textContent = "ลืมตามองตรงไปที่กล้อง 5 วินาที";
             if (bigIcon) bigIcon.innerHTML = this.getStepIconSVG("eye-open", 30, "text-amber-600 dark:text-amber-400");
         }
@@ -1480,7 +1479,7 @@ const EyeCalibrationClient = {
             if (step === 4 && this.timeLeft === 5) {
                 this.valPhase = "CLOSED";
                 this.wrongStateFrames = 0;
-                if (titleEl) titleEl.innerHTML = `ทดสอบ: หลับตาสนิท<span class="block text-sm font-semibold mt-1 text-rose-600 dark:text-rose-400">(Validation - Closed)</span>`;
+                if (titleEl) titleEl.innerHTML = `ทดสอบ: หลับตาสนิท`;
                 if (descEl) descEl.textContent = "หลับตาให้สนิทค้างไว้ 5 วินาที";
                 if (cdNum) cdNum.className = "font-mono text-4xl font-extrabold tabular-nums text-rose-600 dark:text-rose-300";
                 if (bigIcon) bigIcon.innerHTML = this.getStepIconSVG("eye-closed", 30, "text-rose-600 dark:text-rose-400");
@@ -1940,7 +1939,7 @@ const EyeCalibrationClient = {
             if (heroIcon) heroIcon.innerHTML = this.getCheckBadgeSVG("w-11 h-11 rounded-2xl", 22, 3);
             if (sumTitle) sumTitle.textContent = "Calibration Complete";
             if (sumSub) {
-                sumSub.textContent = "สรุปผลการคาลิเบต";
+                sumSub.textContent = "สรุปผลการปรับเทียบ";
                 sumSub.className = "text-xs font-bold mt-0.5 text-emerald-600 dark:text-emerald-400";
             }
             if (statusBig) {
@@ -1951,7 +1950,7 @@ const EyeCalibrationClient = {
                 statusMark.textContent = "✓";
                 statusMark.className = "text-xl font-bold text-emerald-600 dark:text-emerald-400";
             }
-            if (statusDesc) statusDesc.textContent = "การคาลิเบตเสร็จสมบูรณ์ บันทึกค่าเกณฑ์ส่วนบุคคลเรียบร้อยแล้ว";
+            if (statusDesc) statusDesc.textContent = "การปรับเทียบเสร็จสมบูรณ์ บันทึกค่าเกณฑ์ส่วนบุคคลเรียบร้อยแล้ว";
             if (resTh) resTh.className = "font-mono text-sm font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400";
 
             if (retryBar) {
@@ -1986,7 +1985,7 @@ const EyeCalibrationClient = {
             }
             if (sumTitle) sumTitle.textContent = "Calibration Failed";
             if (sumSub) {
-                sumSub.textContent = "สรุปผลการคาลิเบต (ไม่ผ่านเกณฑ์)";
+                sumSub.textContent = "สรุปผลการปรับเทียบ (ไม่ผ่านเกณฑ์)";
                 sumSub.className = "text-xs font-bold mt-0.5 text-rose-600 dark:text-rose-400";
             }
             if (statusBig) {
@@ -2081,7 +2080,7 @@ window.updateEyeCalibrationDisplay = function () {
     const savedCal = JSON.parse(sessionStorage.getItem("ssvep_eye_calibration") || "null");
 
     if (!savedCal || (savedCal.calibration_status !== "PASS" && savedCal.calibration_status !== "DEFAULT")) {
-        badge.textContent = "ยังไม่คาลิเบต";
+        badge.textContent = "ยังไม่ปรับเทียบ";
         badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200";
         disp.textContent = "L: — / R: —";
         return;
@@ -2118,7 +2117,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const now = Date.now();
             if (now - _calLastSpaceAt < 320) {
-                // กด Spacebar 2 ครั้งติดกัน -> ขยายเต็มจอ (ไม่รีเซ็ต/ไม่ขัดจังหวะคาลิเบต)
+                // กด Spacebar 2 ครั้งติดกัน -> ขยายเต็มจอ (ไม่รีเซ็ต/ไม่ขัดจังหวะปรับเทียบ)
                 clearTimeout(_calSpaceTimer);
                 _calSpaceTimer = null;
                 _calLastSpaceAt = 0;

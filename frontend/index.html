@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SSVEP-BCI & Fatigue Assessment System</title>
+    <title>SSVEP-BCI Studio</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
@@ -58,6 +58,7 @@
     <link rel="stylesheet" href="css/theme.css?v=20261229" />
     <link rel="stylesheet" href="css/theme.css?v=20261229b" />
 <link rel="stylesheet" href="css/dark-mode.css?v=20261229b" />
+    <link rel="stylesheet" href="css/account.css?v=20261230" />
 </head>
 
 <body class="min-h-screen flex flex-col text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
@@ -78,7 +79,7 @@
                 </div>
                 <div class="brand-copy flex items-center gap-2.5 min-w-0">
                     <h1 class="text-[15px] font-bold tracking-tight whitespace-nowrap">
-                        SSVEP-BCI
+                        SSVEP-BCI Studio
                     </h1>
                     <span id="unicorn-conn-badge"
                         class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[12px] font-semibold text-amber-700 whitespace-nowrap shrink-0">
@@ -88,7 +89,7 @@
                 </div>
             </div>
 
-            <!-- กลาง: แท็บ 01–05 -->
+            <!-- กลาง: แท็บ 01–04 -->
             <nav class="stage-nav overflow-x-auto" aria-label="ขั้นตอนการทดลอง">
     <ol class="flex items-center gap-1">
         <li>
@@ -119,17 +120,10 @@
                 <span class="dm-nav-label">ไฟล์ข้อมูล</span>
             </button>
         </li>
-        <li>
-            <button type="button" onclick="navigateToStage(5)" id="step-btn-5"
-                class="stage-link font-semibold">
-                <span class="stage-number">05</span>
-                <span>ตั้งค่า</span>
-            </button>
-        </li>
     </ol>
 </nav>
 
-            <!-- ขวา: ช่องวางปุ่มทีม/ผู้ใช้จาก auth-ui.js + ปุ่มสลับโหมดมืด -->
+            <!-- ขวา: เมนูชื่อบัญชีจาก auth-ui.js + ปุ่มสลับโหมดมืด -->
             <div class="flex items-center gap-2 shrink-0">
                 <div id="auth-header-slot" class="flex items-center gap-2"></div>
 
@@ -155,32 +149,36 @@
     <div id="eye-calibration-modal" class="hidden"></div>
 
     <!-- SCRIPTS -->
-    <script src="js/auth-ui.js?v=20261228d"></script>
+    <script src="js/i18n-en.js?v=20261230"></script>
+    <script src="js/i18n.js?v=20261230"></script>
+    <script src="js/account-store.js?v=20261230"></script>
+    <script src="js/account-widgets.js?v=20261230"></script>
+    <script src="js/auth-ui.js?v=20261230"></script>
     <script src="js/state.js?v=20261223"></script>
     <script src="js/stimulus_engine.js?v=20261223"></script>
     <script src="js/calib_stimulus_engine.js?v=20261228"></script>
     <script src="js/frame_timing.js?v=20261228"></script>
     <script src="js/monitor_charts.js?v=20261223"></script>
-    <script src="js/eye_calibration_client.js?v=20261223"></script>
-    <script src="js/eye_tracker_client.js?v=20261223"></script>
+    <script src="js/eye_calibration_client.js?v=20261230"></script>
+    <script src="js/eye_tracker_client.js?v=20261230"></script>
     <script src="js/dual-screen.js?v=20261223"></script>
     <script src="js/stage2-tabs.js?v=20261223"></script>  
     <script src="js/itr-calculator.js?v=20261223"></script>
     <script src="js/itr-dashboard.js?v=20261223"></script>
-    <script src="js/api-socket.js?v=20261228"></script>
+    <script src="js/api-socket.js?v=20261230"></script>
     <script src="js/fatigue_model_client.js?v=20261228"></script>
-    <script src="components/stage1-register.js?v=20261223"></script>
+    <script src="components/stage1-register.js?v=20261230"></script>
     <script src="components/stage2-workspace.js?v=20261223"></script>
-    <script src="components/stage2-monitor.js?v=20261223"></script>
+    <script src="components/stage2-monitor.js?v=20261230"></script>
     <script src="components/stage2-stimcal.js?v=20261223"></script>
-    <script src="components/stage3-summary.js?v=20261223"></script>
-    <script src="components/stage4-data.js?v=20261223"></script>
-    <script src="components/modals.js?v=20261223"></script>
-    <script src="js/experiment-ui.js?v=20261223"></script>
-    <script src="js/experiment-runner.js?v=20261228"></script>
-    <script src="js/stim-calibration.js?v=20261228b"></script>
-    <script src="js/data-manager.js?v=20261223"></script>
-    <script src="js/main.js?v=20261228"></script>
+    <script src="components/stage3-summary.js?v=20261230"></script>
+    <script src="components/stage4-data.js?v=20261230"></script>
+    <script src="components/modals.js?v=20261230"></script>
+    <script src="js/experiment-ui.js?v=20261230"></script>
+    <script src="js/experiment-runner.js?v=20261230"></script>
+    <script src="js/stim-calibration.js?v=20261230"></script>
+    <script src="js/data-manager.js?v=20261230"></script>
+    <script src="js/main.js?v=20261230"></script>
 </body>
 
 </html>

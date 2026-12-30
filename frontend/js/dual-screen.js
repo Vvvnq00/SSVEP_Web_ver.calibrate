@@ -80,7 +80,7 @@ function renderAllStimulusCanvases() {
         StimulusEngine.renderFrame(previewCanvas.getContext("2d"), previewCanvas.width, previewCanvas.height, monitorState);
     }
 
-    // จอจำลองผู้ทดสอบในแท็บ Stim Calibration
+    // จอจำลองอาสาสมัครในแท็บ Stim Calibration
     if (typeof StimCalibration !== "undefined" && StimCalibration.renderPreview) {
         try { StimCalibration.renderPreview(); } catch (e) { }
     }

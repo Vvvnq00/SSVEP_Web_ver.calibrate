@@ -6,7 +6,7 @@ const Stage3Component = {
                 <div class="relative z-10">
                     <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9edbd8]">
                         <span class="w-2 h-2 rounded-full bg-[#65d3c7]"></span>
-                        <span>ขั้นตอนที่ 03 / 03 — EXPERIMENTAL SUMMARY & DATA EXPORT</span>
+                        <span>ขั้นตอนที่ 03</span>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1.5 tracking-tight">
                         สรุปผลการทดลองและส่งออกข้อมูลสัญญาณ</h2>
@@ -73,7 +73,7 @@ const Stage3Component = {
                 <div class="clinical-card p-6 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm font-bold uppercase tracking-wider text-slate-600">อัตราถูก–ผิด (Classification)</span>
+                            <span class="text-sm font-bold uppercase tracking-wider text-slate-600">อัตราถูก–ผิด</span>
                             <span id="s3-sub-badge"
                                 class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg bg-[#edf7f7] text-[#076875] border border-[#d9eded]">—</span>
                         </div>
@@ -123,17 +123,14 @@ const Stage3Component = {
                     <div>
                         <h3 class="font-bold text-[#14283f] text-base sm:text-lg">ตารางสรุปผลการทดลองแยกตามเงื่อนไขทั้ง 6 แบบ</h3>
                     </div>
-                    <span class="px-3.5 py-1.5 rounded-lg bg-[#edf7f7] text-[#076875] border border-[#d9eded] text-sm font-semibold">
-                        ดาวน์โหลดไฟล์ได้ที่แท็บ 04 ข้อมูลอาสาสมัคร
-                    </span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead class="bg-[#f8fafb] text-slate-700 text-sm uppercase border-b border-[#e3eaf0]">
                             <tr>
                                 <th class="py-4 px-6 font-bold">ลำดับ</th>
-                                <th class="py-4 px-4 font-bold">รูปแบบตัวกระตุ้น (Stimulus)</th>
-                                <th class="py-4 px-4 font-bold">ชุดความถี่ (Frequency Mode)</th>
+                                <th class="py-4 px-4 font-bold">รูปแบบตัวกระตุ้น</th>
+                                <th class="py-4 px-4 font-bold">ชุดความถี่</th>
                                 <th class="py-4 px-4 font-bold text-center">ความถี่ที่ตอบสนองถูกต้อง (รอบ)</th>
                                 <th class="py-4 px-6 font-bold text-right">อัตราการตอบสนอง SSVEP (%)</th>
                             </tr>

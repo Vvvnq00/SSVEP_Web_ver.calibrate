@@ -104,7 +104,7 @@ class ParticipantData:
             return rec
 
     def update_registration(self, pid: str, fields: Dict[str, Any]) -> Dict[str, Any]:
-        """แก้ได้เฉพาะข้อมูลลงทะเบียน (อายุ เพศ ฟีดแบค โหมด Calibrate) — แก้รหัสไม่ได้"""
+        """แก้ได้เฉพาะข้อมูลลงทะเบียน (อายุ เพศ ฟีดแบ๊ก โหมด Calibrate) — แก้รหัสไม่ได้"""
         with self._lock:
             rec = self.get_registration(pid) or self._registration_from_other_sources(pid) or {
                 "participant_id": pid, "registered_at": None, "sessions": []}

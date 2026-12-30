@@ -56,7 +56,7 @@ function signalTargetDoc() {
 }
 
 function showSubjectSignalPause(show) {
-    // จอผู้ทดสอบ: หน้าต่างจอที่ 2 (ถ้าเปิดอยู่) หรือมุมมองผู้ทดสอบเต็มจอในหน้าหลัก (#user-pov-modal)
+    // จออาสาสมัคร: หน้าต่างจอที่ 2 (ถ้าเปิดอยู่) หรือมุมมองอาสาสมัครเต็มจอในหน้าหลัก (#user-pov-modal)
     const dual = typeof isDualScreenActive === "function" && isDualScreenActive() && externalSubjectWin && externalSubjectWin.document;
     const doc = dual ? externalSubjectWin.document : document;
     [document, dual ? externalSubjectWin.document : null].forEach(d => {
@@ -71,7 +71,7 @@ function showSubjectSignalPause(show) {
         host = fsEl && fsEl !== doc.documentElement ? fsEl : doc.body;
     } else {
         const pov = document.getElementById("user-pov-modal");
-        if (pov && !pov.classList.contains("hidden")) host = pov;     // จอเดียว: แสดงเฉพาะในมุมมองผู้ทดสอบ
+        if (pov && !pov.classList.contains("hidden")) host = pov;     // จอเดียว: แสดงเฉพาะในมุมมองอาสาสมัคร
     }
     if (!host) return;
     const el = doc.createElement("div");
