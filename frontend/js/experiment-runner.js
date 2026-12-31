@@ -393,8 +393,8 @@ function updateTimingSummary() {
 
     const pill = document.getElementById("timing-summary-pill");
     const estText = document.getElementById("estimated-duration-text");
-    if (pill) pill.textContent = `รวม ${perTrialSec.toFixed(1)} วิ/รอบ`;
-    if (estText) estText.textContent = `${mins} นาที ${secs} วิ`;
+    if (pill) pill.textContent = `รวม ${perTrialSec.toFixed(1)} วินาที/รอบ`;
+    if (estText) estText.textContent = `${mins} นาที ${secs} วินาที`;
 }
 
 function isSubjectRegistered() {

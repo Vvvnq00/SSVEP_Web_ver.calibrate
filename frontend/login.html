@@ -939,7 +939,7 @@
             <button class="primary" type="submit" data-i18n="noteam.create">สร้างทีมวิจัย</button>
           </form>
           <div class="msg" id="nt-msg"></div>
-          <div class="links"><a id="nt-logout" data-i18n="noteam.logout">ออกจากระบบ</a></div>
+          <div class="links"><a id="nt-skip" data-i18n="noteam.skip">ข้าม</a></div>
         </div>
 
         <form class="view" id="v-forgot">
@@ -1051,7 +1051,7 @@
           "noteam.sub": "บัญชีของคุณยังไม่ได้อยู่ในทีมวิจัยใด",
           "noteam.newLabel": "หรือสร้างทีมวิจัยใหม่",
           "noteam.create": "สร้างทีมวิจัย",
-          "noteam.logout": "ออกจากระบบ",
+          "noteam.skip": "ข้ามไปก่อน",
           "forgot.kicker": "ACCOUNT RECOVERY",
           "forgot.title": "ลืมรหัสผ่าน",
           "forgot.sub": "กรอกอีเมลของบัญชี ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ (ใช้ได้ 60 นาที)",
@@ -1105,7 +1105,7 @@
           "noteam.sub": "Your account is not in any research team yet.",
           "noteam.newLabel": "Or create a new research team",
           "noteam.create": "Create Team",
-          "noteam.logout": "Sign Out",
+          "noteam.skip": "Skip for now",
           "forgot.kicker": "ACCOUNT RECOVERY",
           "forgot.title": "Forgot Password",
           "forgot.sub": "Enter your account email to receive a reset link (valid for 60 minutes).",
@@ -1482,11 +1482,7 @@
           try { await api("/api/teams", { name: $("nt-name").value }); goApp(); } catch (err) { msg("nt-msg", err.message); }
         });
       });
-      $("nt-logout").addEventListener("click", async () => {
-        try { await api("/api/auth/logout"); } catch (e) { }
-        AccountStore.remove(AccountStore.activeUserId());
-        show("login");
-      });
+      $("nt-skip").addEventListener("click", goApp);
 
       $("v-forgot").addEventListener("submit", e => {
         e.preventDefault();
