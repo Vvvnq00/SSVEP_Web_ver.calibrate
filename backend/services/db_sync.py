@@ -205,7 +205,7 @@ def save_session(payload: Dict[str, Any], excel_path: Optional[str]) -> Optional
                 after_trial=_i(cp.get("trialNum") or cp.get("trial") or cp.get("afterTrial")),
                 mental=_i(cp.get("mental") if cp.get("mental") is not None else cp.get("mentalFatigue")),
                 eye=_i(cp.get("eye") if cp.get("eye") is not None else cp.get("eyeFatigue")),
-                perclos=_f(cp.get("perclos")), eeg_level=_s(cp.get("eeg_level") or cp.get("eegLevel") or ((cp.get("fatigueModel") or {}).get("level")), 40),
+                perclos=_f(cp.get("perclos")), eeg_level=_s(cp.get("eeg_level") or cp.get("eegLevel") or ((cp.get("fatigueModel") or {}).get("EEG_level")), 40),
                 will_continue=_s(cp.get("willContinue") or cp.get("will_continue"), 40),
                 rest_s=_f(cp.get("restDurationSec")), data=cp))
         if excel_path:

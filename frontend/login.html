@@ -699,44 +699,6 @@
       color: var(--ink);
     }
 
-    .preview-bar {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: none;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--line-strong);
-      color: var(--ink-2);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      z-index: 99;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-    }
-
-    .preview-bar button {
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font: inherit;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .preview-bar button.active,
-    .preview-bar button:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
     @media (max-width: 880px) {
       body {
         padding: 16px;
@@ -1036,6 +998,7 @@
     </section>
   </main>
 
+  <script src="js/account-store.js?v=20261230"></script>
   <script>
     (() => {
       const $ = id => document.getElementById(id);
@@ -1044,18 +1007,11 @@
 
       let currentLang = localStorage.getItem("ssvep_lang") === "en" ? "en" : "th";
       let currentView = "login";
-      let authDisabled = false;
-      let isPreviewMode =
-        params.get("ui_preview") === "1" ||
-        params.get("preview") === "1" ||
-        location.protocol === "file:";
 
       const I18N = {
         th: {
           toggleBtn: "EN",
           pageTitle: "เข้าสู่ระบบ — SSVEP-BCI & Fatigue Assessment",
-          previewPrefix: "ตัวอย่าง UI:",
-          pvViews: { login: "เข้าสู่ระบบ", signup: "สมัคร", invite: "ขั้นที่ 2", forgot: "ลืมรหัส", reset: "ตั้งรหัสใหม่" },
           "field.email": "อีเมล",
           "field.password": "รหัสผ่าน",
           "field.username": "ชื่อผู้ใช้",
@@ -1076,7 +1032,6 @@
           "login.submit": "เข้าสู่ระบบ",
           "login.forgot": "ลืมรหัสผ่าน?",
           "login.signup": "สมัครบัญชีใหม่",
-          "login.previewOk": "เข้าสู่ระบบแบบพรีวิวแล้ว (ยังไม่เชื่อม Backend/SQL จริง)",
           "signup.kicker": "STEP 01 / 02",
           "signup.title": "สมัครบัญชีใหม่",
           "signup.sub": "สร้างบัญชีและกำหนดทีมวิจัยของคุณ",
@@ -1111,8 +1066,6 @@
         en: {
           toggleBtn: "TH",
           pageTitle: "Sign In — SSVEP-BCI & Fatigue Assessment",
-          previewPrefix: "UI Preview:",
-          pvViews: { login: "Sign In", signup: "Sign Up", invite: "Step 2", forgot: "Forgot", reset: "Reset" },
           "field.email": "Email",
           "field.password": "Password",
           "field.username": "Username",
@@ -1133,7 +1086,6 @@
           "login.submit": "Sign In",
           "login.forgot": "Forgot password?",
           "login.signup": "Create account",
-          "login.previewOk": "Signed in via UI preview (Backend/SQL not connected)",
           "signup.kicker": "STEP 01 / 02",
           "signup.title": "Create Account",
           "signup.sub": "Create your account and research team",
@@ -1280,15 +1232,6 @@
           btn.textContent = inp && inp.type === "password" ? dict["eye.show"] : dict["eye.hide"];
         });
 
-        const bar = $("preview-bar");
-        if (bar) {
-          const lbl = bar.querySelector(".pv-label");
-          if (lbl) lbl.textContent = dict.previewPrefix;
-          bar.querySelectorAll("[data-pv]").forEach(btn => {
-            btn.textContent = dict.pvViews[btn.dataset.pv] || btn.dataset.pv;
-          });
-        }
-
         updateBanner(currentView);
         validateInviteRows();
       }
@@ -1296,43 +1239,6 @@
       $("btn-lang-toggle").addEventListener("click", () => {
         applyLanguage(currentLang === "th" ? "en" : "th");
       });
-
-      function setPreviewBanner(enabled) {
-        isPreviewMode = Boolean(enabled);
-        const oldBadge = $("preview-mode-badge");
-        if (oldBadge) oldBadge.remove();
-
-        let bar = $("preview-bar");
-        if (!bar) {
-          bar = document.createElement("div");
-          bar.id = "preview-bar";
-          bar.className = "preview-bar";
-          const views = ["login", "signup", "invite", "forgot", "reset"];
-          bar.innerHTML =
-            `<span class="pv-label" style="padding:2px 4px"></span>` +
-            views.map(v => `<button type="button" data-pv="${v}"></button>`).join("");
-          document.body.appendChild(bar);
-          bar.querySelectorAll("[data-pv]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              if (btn.dataset.pv === "invite") resetInviteRows();
-              show(btn.dataset.pv);
-            });
-          });
-        }
-
-        bar.style.display = isPreviewMode ? "flex" : "none";
-        document.body.style.paddingTop = isPreviewMode ? "68px" : "24px";
-        applyLanguage(currentLang);
-        if (isPreviewMode) syncPreviewBar(currentView);
-      }
-
-      function syncPreviewBar(activeView) {
-        const bar = $("preview-bar");
-        if (!bar) return;
-        bar.querySelectorAll("[data-pv]").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.pv === activeView);
-        });
-      }
 
       function updateBanner(name) {
         const pack = BANNER_COPY[currentLang] || BANNER_COPY.th;
@@ -1451,7 +1357,6 @@
         if (name !== "reset" && resetToken && location.pathname.endsWith("/login.html")) {
           history.replaceState(null, "", "login.html");
         }
-        if (isPreviewMode) syncPreviewBar(name);
       }
 
       function msg(id, text, ok = false) {
@@ -1496,6 +1401,16 @@
         b.textContent = vis ? dict["eye.hide"] : dict["eye.show"];
       }));
 
+      const addMode = params.get("add") === "1";   // มาจากเมนู "เพิ่มบัญชีอื่น"
+      /** เก็บบัญชีที่เพิ่งเข้าระบบเป็นบัญชีที่ใช้งานอยู่ (js/account-store.js) */
+      function remember(me) {
+        if (addMode) {   // ค่าที่ค้างในแท็บเป็นของบัญชีเดิม -> ล้างแบบเดียวกับตอนสลับบัญชี
+          try { sessionStorage.clear(); localStorage.removeItem("ssvep_bci_autosave_v1"); } catch (e) { }
+        }
+        AccountStore.activate(me, me.token);
+        return me;
+      }
+
       function afterAuth(me) {
         if (me.teams && me.teams.length) return goApp();
         renderNoTeam(me);
@@ -1521,12 +1436,7 @@
         e.preventDefault();
         busy(e.target, async () => {
           try {
-            if (isPreviewMode || authDisabled) {
-              sessionStorage.setItem("ssvep_ui_auth", "1");
-              msg("li-msg", I18N[currentLang]["login.previewOk"], true);
-              return;
-            }
-            afterAuth(await api("/api/auth/login", { email: $("li-email").value, password: $("li-pw").value }));
+            afterAuth(remember(await api("/api/auth/login", { email: $("li-email").value, password: $("li-pw").value })));
           } catch (err) { msg("li-msg", err.message); }
         });
       });
@@ -1537,12 +1447,12 @@
         if ($("su-pw").value !== $("su-pw2").value) return msg("su-msg", "รหัสผ่านทั้งสองช่องไม่ตรงกัน");
         busy(e.target, async () => {
           try {
-            signupMe = await api("/api/auth/signup", {
+            signupMe = remember(await api("/api/auth/signup", {
               email: $("su-email").value,
               username: $("su-name").value,
               password: $("su-pw").value,
               team_name: $("su-team").value
-            });
+            }));
             if (signupMe.teams && signupMe.teams.length) { resetInviteRows(); show("invite"); }
             else afterAuth(signupMe);
           } catch (err) { msg("su-msg", err.message); }
@@ -1574,6 +1484,7 @@
       });
       $("nt-logout").addEventListener("click", async () => {
         try { await api("/api/auth/logout"); } catch (e) { }
+        AccountStore.remove(AccountStore.activeUserId());
         show("login");
       });
 
@@ -1604,19 +1515,10 @@
       fetch("/api/auth/me", { credentials: "same-origin" })
         .then(r => r.ok ? r.json() : null)
         .then(me => {
-          authDisabled = Boolean(me && me.auth_disabled);
-          if (!me || authDisabled || me.preview === 1 || isPreviewMode) {
-            setPreviewBanner(true);
-            show("login");
-            return;
-          }
-          setPreviewBanner(false);
-          afterAuth(me);
+          if (me && me.auth_disabled) return goApp();   // USE_DATABASE = 0: ไม่มีระบบบัญชี
+          if (me && !addMode) afterAuth(me); else show("login");
         })
-        .catch(() => {
-          setPreviewBanner(true);
-          show("login");
-        });
+        .catch(() => show("login"));
     })();
   </script>
 </body>

@@ -128,6 +128,20 @@ class CalFinishPayload(BaseModel):
     session_id: str = "SESSION-01"
 
 
+class CalSavePayload(BaseModel):
+    participant_id: str
+    session_id: str = ""
+    left_open_ear: float
+    right_open_ear: float
+    left_closed_ear: float
+    right_closed_ear: float
+    left_ear_threshold: float
+    right_ear_threshold: float
+    valid_frame_rate: float
+    validation_accuracy: float
+    calibration_status: str
+
+
 # ==============================================================================
 # 1. ระบบเชื่อมต่อบอร์ดรับสัญญาณสมอง (Unicorn Hybrid Black + Auto LSL Launcher)
 # ==============================================================================
@@ -426,6 +440,11 @@ def cal_finish(payload: CalFinishPayload):
         participant_id=payload.participant_id,
         session_id=payload.session_id,
     )
+
+
+@app.post("/api/cal/save")
+def cal_save(payload: CalSavePayload):
+    return cal_engine.save_result(payload.model_dump() if hasattr(payload, "model_dump") else payload.dict())
 
 
 @app.get("/api/cal/verify-set")

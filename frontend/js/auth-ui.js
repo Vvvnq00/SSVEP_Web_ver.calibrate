@@ -13,119 +13,12 @@ const AuthUI = (() => {
     let tabAccount = AccountStore.active();   // บัญชีที่แท็บนี้ใช้ (คงเดิมแม้แท็บอื่นสลับบัญชี จนกว่าจะโหลดหน้าใหม่)
     let authDisabled = false;   // backend ตั้ง USE_DATABASE = False -> ไม่มีบัญชี/ทีม
 
-    // ---------------------------------------------------------------- โหมดตัวอย่าง UI (แก้เลย์เอาต์ได้โดยไม่ต้องมี MySQL)
-    // เปิด: http://127.0.0.1:8000/?ui_preview=1  (ใช้ได้เฉพาะตอน USE_DATABASE = False หรือเปิดจากไฟล์)
-    // ใช้ข้อมูลสมมติทั้งหมด กดปุ่มได้ทุกปุ่ม (เปลี่ยนเฉพาะในหน้าจอ ไม่ได้บันทึกจริง) — โหลดหน้าใหม่ = กลับเป็นค่าเริ่มต้น
-    const wantPreview = true;
-    let PREVIEW = false;
-    const PREVIEW_LOGIN_KEY = "ssvep_preview_logged_in";   // จำว่า "เข้าสู่ระบบ" ในโหมดตัวอย่างแล้ว (เฉพาะแท็บนี้)
-    const PREVIEW_ADD_KEY = "ssvep_preview_added";         // บัญชีที่เพิ่มจากหน้าเข้าสู่ระบบ (ตัวอย่าง)
-    const mock = {
-        uid: 1, saved: [1, 2],
-        users: {
-            1: { id: 1, email: "lead@lab.ac.th", username: "Dr. Lead" },
-            2: { id: 2, email: "ra1@lab.ac.th", username: "RA One" },
-            3: { id: 3, email: "ra2@lab.ac.th", username: "RA Two" },
-            4: { id: 4, email: "other@lab.ac.th", username: "Prof. Other" }
-        },
-        teams: [
-            { id: 1, name: "SSVEP Lab", owner: 1, allow: false, members: [1, 2, 3], pending: [{ id: 11, email: "new.member@lab.ac.th", invited_by: "Dr. Lead" }] },
-            { id: 2, name: "Fatigue Pilot", owner: 4, allow: false, members: [4, 1], pending: [] }
-        ],
-        invitations: [{ id: 21, to: 1, team_id: 3, team_name: "BCI Workshop 2027", invited_by: "Prof. Other", invited_by_email: "other@lab.ac.th", created_at: "2026-12-28T09:00:00Z" }],
-        current: 1, nextId: 100
-    };
-    const mockManage = t => t.owner === mock.uid || t.allow;
-    function mockMe() {
-        const u = mock.users[mock.uid];
-        const teams = mock.teams.filter(t => t.members.includes(mock.uid));
-        if (!teams.some(t => t.id === mock.current)) mock.current = teams.length ? teams[0].id : null;
-        return {
-            preview: true, user: { ...u, created_at: "2026-12-01T00:00:00Z" },
-            teams: teams.map(t => ({ id: t.id, name: t.name, is_owner: t.owner === mock.uid, members: t.members.length,
-                allow_member_manage: t.allow, can_manage: mockManage(t) })),
-            current_team_id: mock.current, invitations: mock.invitations.filter(i => i.to === mock.uid), smtp_configured: false
-        };
-    }
-    function mockInvite(t, emails) {
-        const invited = [], skipped = [];
-        (emails || []).forEach(e => {
-            e = String(e).trim().toLowerCase();
-            if (t.members.some(id => mock.users[id].email === e)) return skipped.push({ email: e, reason: "เป็นสมาชิกทีมอยู่แล้ว" });
-            if (t.pending.some(i => i.email === e)) return skipped.push({ email: e, reason: "เชิญไว้แล้ว รอตอบรับ" });
-            t.pending.push({ id: mock.nextId++, email: e, invited_by: mock.users[mock.uid].username }); invited.push(e);
-        });
-        return { invited, skipped };
-    }
-    function mockApi(path, body, method) {
-        const m = (method || (body === undefined ? "GET" : "POST")).toUpperCase();
-        const fail = (msg) => { throw new Error(msg); };
-        const team = (id) => mock.teams.find(t => t.id === Number(id)) || fail("ไม่พบทีม");
-        const managed = (id) => { const t = team(id); return mockManage(t) ? t : fail("เฉพาะเจ้าของทีมเท่านั้นที่จัดการทีมได้ (เจ้าของยังไม่ได้อนุญาตให้สมาชิกจัดการทีม)"); };
-        let r;
-        if ((r = path.match(/^\/api\/teams\/(\d+)\/members$/)) && m === "GET") {
-            const t = team(r[1]);
-            return {
-                team: { id: t.id, name: t.name, owner_id: t.owner, allow_member_manage: t.allow, can_manage: mockManage(t) },
-                members: t.members.map(id => ({ user_id: id, email: mock.users[id].email, username: mock.users[id].username,
-                    is_owner: id === t.owner, is_me: id === mock.uid, joined_at: "2026-12-01T00:00:00Z" })),
-                pending_invitations: t.pending.map(i => ({ ...i, created_at: "2026-12-28T00:00:00Z" }))
-            };
-        }
-        if (path === "/api/account/username") { mock.users[mock.uid].username = body.username || "—"; return mockMe(); }
-        if (path === "/api/account/password") {
-            if (!body.current_password) fail("รหัสผ่านปัจจุบันไม่ถูกต้อง");
-            if ((body.new_password || "").length < 8) fail("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
-            return { ok: true };
-        }
-        if (path === "/api/account" && m === "DELETE") {
-            const busy = mock.teams.filter(t => t.owner === mock.uid && t.members.length > 1).map(t => t.name);
-            if (busy.length) fail(`ยังลบบัญชีไม่ได้ เพราะคุณเป็นเจ้าของทีมที่มีสมาชิกอื่นอยู่: ${busy.join(", ")} — กรุณาโอนสิทธิ์ความเป็นเจ้าของให้สมาชิกอื่น หรือลบทีมก่อน`);
-            mock.teams = mock.teams.filter(t => t.owner !== mock.uid);
-            mock.teams.forEach(t => { t.members = t.members.filter(id => id !== mock.uid); });
-            return { ok: true };
-        }
-        if ((r = path.match(/^\/api\/teams\/(\d+)$/)) && m === "PUT") { managed(r[1]).name = body.name; return mockMe(); }
-        if ((r = path.match(/^\/api\/teams\/(\d+)$/)) && m === "DELETE") { const t = team(r[1]); mock.teams = mock.teams.filter(x => x !== t); return mockMe(); }
-        if ((r = path.match(/^\/api\/teams\/(\d+)\/settings$/))) { team(r[1]).allow = Boolean(body.allow_member_manage); return mockMe(); }
-        if ((r = path.match(/^\/api\/teams\/(\d+)\/transfer$/))) { team(r[1]).owner = Number(body.user_id); return mockMe(); }
-        if ((r = path.match(/^\/api\/teams\/(\d+)\/invitations$/))) return mockInvite(managed(r[1]), body.emails);
-        if ((r = path.match(/^\/api\/teams\/(\d+)\/invitations\/(\d+)$/))) {
-            const t = managed(r[1]); t.pending = t.pending.filter(i => i.id !== Number(r[2])); return { ok: true };
-        }
-        if ((r = path.match(/^\/api\/teams\/(\d+)\/members\/(\d+)$/))) {
-            const uid = Number(r[2]);
-            const t = uid === mock.uid ? team(r[1]) : managed(r[1]);
-            if (uid === t.owner) fail("ลบเจ้าของทีมออกจากทีมไม่ได้");
-            t.members = t.members.filter(id => id !== uid);
-            return { ok: true, left: uid === mock.uid };
-        }
-        if ((r = path.match(/^\/api\/teams\/(\d+)\/select$/))) { mock.current = Number(r[1]); return mockMe(); }
-        if (path === "/api/teams" && m === "POST") {
-            const t = { id: mock.nextId++, name: body.name, owner: mock.uid, allow: false, members: [mock.uid], pending: [] };
-            mock.teams.push(t); mock.current = t.id;
-            const inv = mockInvite(t, body.emails);
-            return { ...mockMe(), ...inv };
-        }
-        if ((r = path.match(/^\/api\/invitations\/(\d+)\/(accept|decline)$/))) {
-            const inv = mock.invitations.find(i => i.id === Number(r[1])) || fail("ไม่พบคำเชิญ");
-            mock.invitations = mock.invitations.filter(i => i !== inv);
-            if (r[2] === "accept") {
-                mock.teams.push({ id: inv.team_id, name: inv.team_name, owner: 4, allow: false, members: [4, mock.uid], pending: [] });
-                mock.current = inv.team_id;
-            }
-            return mockMe();
-        }
-        if (path === "/api/auth/logout") return { ok: true };
-        fail("โหมดตัวอย่าง: ไม่มีข้อมูลสมมติสำหรับ " + path);
-    }
-
     // ---------------------------------------------------------------- API: แนบ token + ทีมของแท็บนี้, 401 -> login
     const _fetch = window.fetch.bind(window);
     window.fetch = async function (input, init) {
         const url = typeof input === "string" ? input : (input && input.url) || "";
         const ours = (url.startsWith("/") || url.startsWith(location.origin + "/")) && url.includes("/api/");
-        if (ours && typeof input === "string" && !PREVIEW) {
+        if (ours && typeof input === "string") {
             const h = new Headers((init && init.headers) || {});
             if (tabAccount && !h.has("Authorization")) h.set("Authorization", `Bearer ${tabAccount.token}`);
             if (loadedTeamId && !url.includes("/api/auth/") && !h.has("X-Team-Id")) h.set("X-Team-Id", String(loadedTeamId));
@@ -151,7 +44,6 @@ const AuthUI = (() => {
     }
 
     async function api(path, body, method) {
-        if (PREVIEW) { await new Promise(r => setTimeout(r, 150)); return mockApi(path, body, method); }
         const res = await fetch(path, {
             method: method || (body === undefined ? "GET" : "POST"), credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
@@ -197,7 +89,7 @@ const AuthUI = (() => {
         out: svg(`<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h10m-3.500-3.500L20 12l-3.500 3.500"/>`)
     };
     const ava = name => `<span class="pm-ava" data-no-i18n aria-hidden="true">${esc(String(name || "U").trim().charAt(0).toUpperCase())}</span>`;
-    const savedAccounts = () => PREVIEW ? mock.saved.map(id => ({ userId: id, ...mock.users[id] })) : AccountStore.list();
+    const savedAccounts = () => AccountStore.list();
 
     function renderHeader() {
         const inner = document.querySelector(".header-inner") || document.querySelector("header");
@@ -324,7 +216,6 @@ const AuthUI = (() => {
     async function switchAccount(id) {
         if (id === me.user.id) return;
         if (!await okToLeave("สลับบัญชี", "สลับบัญชี")) return;
-        if (PREVIEW) { mock.uid = id; me = mockMe(); refreshAll(); toast("โหมดตัวอย่าง: สลับบัญชีแล้ว"); return; }
         const acc = AccountStore.get(id);
         try {
             if (await AccountStore.switchTo(id)) { clearTabState(); goHome(); return; }   // โหลดหน้าใหม่ = ล้าง State ทั้งหมดแล้วดึงข้อมูลของบัญชีใหม่
@@ -334,17 +225,10 @@ const AuthUI = (() => {
     }
     async function addAccount() {
         if (!await okToLeave("เพิ่มบัญชี", "ไปหน้าเข้าสู่ระบบ")) return;
-        goLogin(PREVIEW ? "?add=1&ui_preview=1" : "?add=1");   // ไม่ล้าง Session เดิม
+        goLogin("?add=1");   // ไม่ล้าง Session เดิม
     }
     /** หลังออกจากระบบ / ลบบัญชี: ไปบัญชีถัดไปที่ยังเข้าสู่ระบบค้างอยู่ — ไม่เหลือเลยค่อยกลับหน้าเข้าสู่ระบบ */
     async function leaveAccount() {
-        if (PREVIEW) {
-            mock.saved = mock.saved.filter(id => id !== mock.uid);
-            if (mock.saved.length) { mock.uid = mock.saved[0]; me = mockMe(); refreshAll(); toast("โหมดตัวอย่าง: สลับไปบัญชีถัดไปแล้ว"); return; }
-            try { sessionStorage.removeItem(PREVIEW_LOGIN_KEY); sessionStorage.removeItem(PREVIEW_ADD_KEY); } catch (e) { }
-            goLogin("?ui_preview=1");
-            return;
-        }
         AccountStore.remove(me.user.id);
         clearTabState();
         let next = null;
@@ -490,12 +374,12 @@ const AuthUI = (() => {
         each("[data-leave]", async b => {
             if (!await W.confirm({ title: "ออกจากทีมนี้?", lines: [workWarning(), "คุณจะใช้ข้อมูลของทีมนี้ไม่ได้อีกจนกว่าจะมีคนเชิญใหม่"], ok: "ออกจากทีม", danger: true })) return;
             await api(`/api/teams/${teamId}/members/${b.dataset.leave}`, undefined, "DELETE");
-            m.close(); teamChanged("โหมดตัวอย่าง: ออกจากทีมแล้ว");
+            m.close(); teamChanged();
         });
         each("#tm-delete", async () => {
             if (!await W.confirm({ title: "ลบทีมนี้?", lines: [workWarning(), t.name, `สมาชิก ${d.members.length} คนจะเปิดทีมนี้ไม่ได้อีก และไม่สามารถกู้คืนได้`], ok: "ลบทีม", danger: true })) return;
             await api(`/api/teams/${teamId}`, undefined, "DELETE");
-            m.close(); teamChanged("โหมดตัวอย่าง: ลบทีมแล้ว");
+            m.close(); teamChanged();
         });
         const allow = m.el.querySelector("#tm-allow");
         if (allow) allow.onchange = () => run(async () => {
@@ -527,7 +411,7 @@ const AuthUI = (() => {
                 me = r;
                 m.close();
                 await W.notice({ title: r.invited.length ? "เชิญสำเร็จแล้ว" : "สร้างทีมแล้ว", html: W.inviteSummary(r) });
-                teamChanged("โหมดตัวอย่าง: สร้างทีมแล้ว");
+                teamChanged();
             });
             bindInvites(m.el, () => m.close());
             m.el.querySelector("#ct-check").onclick = async () => { await reload(); draw(); };
@@ -537,8 +421,7 @@ const AuthUI = (() => {
         if (i) i.focus();
     }
     /** ทีมที่ใช้งานเปลี่ยน -> โหลดหน้าใหม่ให้ข้อมูลเป็นของทีมนั้น */
-    function teamChanged(previewMsg) {
-        if (PREVIEW) { me = mockMe(); refreshAll(); toast(previewMsg); return; }
+    function teamChanged() {
         syncStore(); clearTabState(); goHome();
     }
     const inviteRow = i => `<div class="acc-person"><span class="pm-txt"><b data-no-i18n>${esc(i.team_name)}</b><small>เชิญโดย <span data-no-i18n>${esc(i.invited_by)} (${esc(i.invited_by_email)})</span></small></span>
@@ -574,14 +457,14 @@ const AuthUI = (() => {
         try {
             if (accept && !await okToLeave("ตอบรับคำเชิญและสลับไปทีมใหม่", "ตอบรับ")) return false;
             me = await api(`/api/invitations/${id}/${accept ? "accept" : "decline"}`, {});
-            if (accept) teamChanged("โหมดตัวอย่าง: ตอบรับแล้ว"); else refreshAll();
+            if (accept) teamChanged(); else refreshAll();
             return true;
         } catch (e) { toast(e.message); return false; }
     }
     async function switchTeam(teamId) {
         if (teamId === me.current_team_id) return;
         if (!await okToLeave("สลับทีม", "สลับทีม")) return;
-        try { me = await api(`/api/teams/${teamId}/select`, {}); teamChanged("โหมดตัวอย่าง: สลับทีมแล้ว"); }
+        try { me = await api(`/api/teams/${teamId}/select`, {}); teamChanged(); }
         catch (e) { toast(e.message); }
     }
 
@@ -612,7 +495,7 @@ const AuthUI = (() => {
     }
     /** อัปเดต savedAccounts / activeUserId / activeTeamId ให้ตรงกับข้อมูลล่าสุด (เฉพาะเมื่อแท็บนี้ยังเป็นบัญชีที่ใช้งานอยู่) */
     function syncStore() {
-        if (PREVIEW || !tabAccount || AccountStore.activeUserId() !== tabAccount.userId) return;
+        if (!tabAccount || AccountStore.activeUserId() !== tabAccount.userId) return;
         AccountStore.activate(me, tabAccount.token);
     }
     /** ตั้ง cookie ให้เป็นบัญชี/ทีมของแท็บนี้ แล้วต่อ WebSocket ใหม่ (สัญญาณ EEG ต้องบันทึกลงทีมเดียวกับที่แสดง) */
@@ -625,7 +508,6 @@ const AuthUI = (() => {
         if (r.ok && typeof eegSocket !== "undefined" && eegSocket) eegSocket.close();
     }
     async function reload() {
-        if (PREVIEW) { me = mockMe(); refreshAll(); return me; }
         if (leaving) return me;
         try {
             // แท็บอื่นสลับ/ออกจากบัญชีไปแล้ว -> ตามไปด้วย (ไม่ทำระหว่างทดลอง: แท็บนี้ยังส่งข้อมูลด้วยบัญชีเดิมของตัวเอง)
@@ -636,7 +518,6 @@ const AuthUI = (() => {
             if (!res.ok) return me;
             const fresh = await res.json();
             if (fresh.auth_disabled) {
-                if (wantPreview) return startPreview();
                 me = fresh; authDisabled = true; refreshAll(); return me;
             }
             me = fresh;
@@ -657,27 +538,6 @@ const AuthUI = (() => {
         return me;
     }
 
-    function startPreview() {
-        // เหมือนของจริง: ยังไม่ได้เข้าสู่ระบบ -> ไปหน้าเข้าสู่ระบบ (ตัวอย่าง) ก่อน
-        let loggedIn = false, added = [];
-        try {
-            loggedIn = sessionStorage.getItem(PREVIEW_LOGIN_KEY) === "1";
-            added = JSON.parse(sessionStorage.getItem(PREVIEW_ADD_KEY) || "[]");
-        } catch (e) { }
-        if (!loggedIn && location.protocol !== "file:") { goLogin("?ui_preview=1"); return null; }
-        PREVIEW = true; authDisabled = false;
-        added.forEach((u, i) => {   // บัญชีที่เพิ่ม / สมัครใหม่ในโหมดตัวอย่าง
-            const id = 50 + i;
-            mock.users[id] = { id, email: u.email, username: u.username };
-            mock.saved.push(id); mock.uid = id;
-            if (u.team) mock.teams.push({ id: 60 + i, name: u.team, owner: id, allow: false, members: [id], pending: (u.invited || []).map((e, k) => ({ id: 500 + i * 50 + k, email: e, invited_by: u.username })) });
-        });
-        me = mockMe();
-        refreshAll();
-        console.info("[AuthUI] โหมดตัวอย่าง UI — ข้อมูลบัญชี/ทีมเป็นข้อมูลสมมติ");
-        return me;
-    }
-
     function init() {
         // ข้อความที่วาดบน canvas ต้องวาดใหม่เมื่อเปลี่ยนภาษา
         I18N.onChange(() => {
@@ -685,15 +545,14 @@ const AuthUI = (() => {
             try { if (typeof renderAllStimulusCanvases === "function") renderAllStimulusCanvases(); } catch (e) { }
             try { if (typeof ITRDashboard !== "undefined") ITRDashboard.updateAll(); } catch (e) { }
         });
-        if (location.protocol === "file:") {   // เปิดจากไฟล์โดยตรง: ไม่มีระบบบัญชี (ยกเว้นโหมดตัวอย่าง)
-            if (wantPreview) startPreview();
-            else { authDisabled = true; me = { user: { username: "เครื่องนี้" }, teams: [], invitations: [] }; refreshAll(); }
+        if (location.protocol === "file:") {   // เปิดจากไฟล์โดยตรง: ไม่มีระบบบัญชี
+            authDisabled = true; me = { user: { username: "เครื่องนี้" }, teams: [], invitations: [] }; refreshAll();
             return;
         }
         reload();
         setInterval(() => { if (!experimentBusy()) reload(); }, 60000);   // คำเชิญใหม่ / ถูกลบออกจากทีม
         window.addEventListener("storage", e => {   // แท็บอื่นสลับบัญชี / ออกจากระบบ
-            if (e.key === AccountStore.KEYS.user && !PREVIEW && !experimentBusy()) setTimeout(reload, 300);
+            if (e.key === AccountStore.KEYS.user && !experimentBusy()) setTimeout(reload, 300);
         });
     }
 

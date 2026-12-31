@@ -256,7 +256,7 @@ function handleStage1Submit(e) {
 function startNewSubject(forceReset = false) {
     if (!forceReset && !state.hasExportedCSV && Object.keys(state.completedConditions).length > 0) {
         const subId = state.subject.id || "SUB-01";
-        showToast(`⚠️ ยังไม่ได้บันทึกข้อมูลของ ${subId} กรุณากด "ส่งออกข้อมูลรวม (.csv)" ก่อน`);
+        showToast(`⚠️ ยังไม่ได้บันทึกข้อมูลของ ${subId} กรุณากด "ส่งออกข้อมูลรวม (.xlsx)" ก่อน`);
         const warnModal = document.getElementById("unsaved-warning-modal");
         if (warnModal) {
             const subLabel = document.getElementById("unsaved-sub-id-label");

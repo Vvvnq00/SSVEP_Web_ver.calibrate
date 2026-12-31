@@ -1893,6 +1893,28 @@ const EyeCalibrationClient = {
         this.completedSteps[5] = isPass;
         this.renderStepperUI();
         this.renderSummaryUI();
+        this.saveResultToServer();
+    },
+
+    /** บันทึกผล (PASS / FAIL) ลง eye_calibration.csv ที่ backend — ดูได้ที่แท็บ 04 */
+    async saveResultToServer() {
+        const r = this.result;
+        try {
+            if (!state.subject?.id) throw new Error("ยังไม่ได้ลงทะเบียนอาสาสมัคร");
+            const res = await fetch(`${getBackendBaseUrl()}/api/cal/save`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    ...r,
+                    valid_frame_rate: r.valid_detection_rate_pct,
+                    validation_accuracy: Number(((r.validation_open_acc_pct + r.validation_closed_acc_pct) / 2).toFixed(2))
+                })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        } catch (err) {
+            console.warn("[Eye Calibration] บันทึกที่ backend ไม่สำเร็จ:", err);
+            if (typeof showToast === "function") showToast("ผล Eye Calibration ยังไม่ถูกบันทึกที่เซิร์ฟเวอร์ กรุณากดปุ่ม CSV เพื่อเก็บไว้");
+        }
     },
 
     renderSummaryUI() {

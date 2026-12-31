@@ -148,6 +148,14 @@ class EyeCalibrationEngine:
         self._append_to_csv(result)
         return result
 
+    def save_result(self, result: dict) -> dict:
+        """บันทึกผลที่หน้าเว็บคำนวณแล้ว (eye_calibration_client.js) ลง eye_calibration.csv ทั้ง PASS และ FAIL"""
+        result = {**result, "timestamp": datetime.now().isoformat()}
+        if result["calibration_status"] == "PASS":
+            self.active_calibration = result
+        self._append_to_csv(result)
+        return result
+
     def verify_before_set(self) -> dict:
         """ใช้ตรวจสอบก่อนเริ่ม Set (With Feedback / Without Feedback)"""
         if not self.active_calibration or self.active_calibration["calibration_status"] != "PASS":

@@ -34,7 +34,7 @@ function escapeCsv(val) {
 }
 
 /**
- * Helper สำหรับส่งข้อมูลเซสชันไปบันทึกเป็น Excel (.xlsx) ที่ Backend อัตโนมัติ
+ * Helper สำหรับส่งข้อมูลเซสชันไปบันทึกเป็น Excel (.xlsx) ที่ Backend — คืนชื่อไฟล์ที่บันทึก (null = ไม่สำเร็จ)
  */
 // ผล ITR สำหรับเก็บในรายงานที่ backend (ชีต ITR_Condition / ITR_Block / ITR_Target / ITR_Overall)
 function buildITRPayload(trialLogs, fatigueCheckpoints) {
@@ -59,7 +59,7 @@ function buildITRPayload(trialLogs, fatigueCheckpoints) {
 
 async function uploadSessionToServer(filename, subjectInfo, trialLogs, fatigueCheckpoints, mentalScore, eyeScore) {
     try {
-        await fetch(`${getBackendBaseUrl()}/api/save-session`, {
+        const res = await fetch(`${getBackendBaseUrl()}/api/save-session`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -72,16 +72,18 @@ async function uploadSessionToServer(filename, subjectInfo, trialLogs, fatigueCh
                 itr: buildITRPayload(trialLogs, fatigueCheckpoints)
             })
         });
+        if (res.ok) return (await res.json()).filename;
+        console.warn("[API] ไม่สามารถบันทึกไฟล์ Excel ลงเซิร์ฟเวอร์อัตโนมัติ: HTTP", res.status);
     } catch (err) {
         console.warn("[API] ไม่สามารถบันทึกไฟล์ Excel ลงเซิร์ฟเวอร์อัตโนมัติ:", err);
     }
+    return null;
 }
 
 /**
- * Helper สำหรับสร้าง Blob และดาวน์โหลดไฟล์ CSV ฝั่ง Browser
+ * Helper สำหรับดาวน์โหลด Blob ฝั่ง Browser
  */
-function downloadCSVBlob(filename, csvContent) {
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+function downloadBlob(filename, blob) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -93,7 +95,7 @@ function downloadCSVBlob(filename, csvContent) {
 }
 
 /**
- * Helper สำหรับสร้างแถวของตาราง Trial-by-Trial Log (ใช้ร่วมกันระหว่าง Full Report และ Separated Trial Log)
+ * Helper สำหรับสร้างแถวของตาราง Trial-by-Trial Log
  */
 function buildTrialLogRows(logs, subId, fbMode, N) {
     const header = [
@@ -406,7 +408,7 @@ function sendExperimentStatus(statusObj) {
     }));
 }
 
-// ส่งออกรายงานของอาสาสมัครปัจจุบัน (บันทึกที่ backend + ดาวน์โหลด CSV) — ใช้ตอนลงทะเบียนคนถัดไปโดยยังไม่ได้ส่งออก
+// ส่งออกรายงานของอาสาสมัครปัจจุบัน (บันทึกที่ backend + ดาวน์โหลด Excel) — ใช้ตอนลงทะเบียนคนถัดไปโดยยังไม่ได้ส่งออก
 // (ชื่อนี้ไม่ใช้ exportSessionCSV เพื่อให้โค้ดเดิมที่เช็ก typeof exportSessionCSV ยังส่ง note เฉพาะของตัวเอง)
 async function exportCurrentSessionReport(note = "Exported before next subject") {
     await generateAndExportCSV(state.finalMentalFatigue || 3, state.finalEyeFatigue || 3, note);
@@ -495,7 +497,7 @@ async function generateAndExportCSV(kss, eyeScore, note) {
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const filename = `SSVEP_FullReport_${subId}_${timestamp}.csv`;
 
-    await uploadSessionToServer(
+    const savedName = await uploadSessionToServer(
         filename,
         {
             subject_id: subId,
@@ -508,107 +510,20 @@ async function generateAndExportCSV(kss, eyeScore, note) {
         kss,
         eyeScore
     );
-    downloadCSVBlob(filename, csvContent);
 
-    if (typeof showToast === "function") {
-        showToast(`บันทึก Excel และดาวน์โหลดรายงาน ${filename} สำเร็จ`);
-    }
-}
-
-async function exportSeparatedITRCSV(type = "trial") {
-    const subId = (state.subject?.id || document.getElementById("sub-id")?.value || "SUB-01").trim() || "SUB-01";
-    const fbMode = state.subject?.receiveFeedback !== false ? "With Feedback" : "Without Feedback";
-    const logs = state.trialLogs || [];
-    const checkpoints = state.fatigueCheckpointLogs || [];
-    const N = typeof ITRCalculator !== "undefined" ? ITRCalculator.getSystemTargetCount() : 5;
-    const grouped = ITRCalculator.computeGroupedSummaries(logs, checkpoints, N);
-
-    let rows = [];
-    let filename = `${subId}_${type}_log.csv`;
-
-    if (type === "trial") {
-        filename = `${subId}_trial_log.csv`;
-        rows = buildTrialLogRows(logs, subId, fbMode, N);
-    } else if (type === "target") {
-        filename = `${subId}_target_summary.csv`;
-        rows.push([
-            "Participant_ID", "Target_Position", "Target_Label", "Fundamental_Freq", "Mixed_Freq",
-            "Total_Trials", "Correct_Trials", "Incorrect_Trials", "Accuracy_Pct",
-            "Avg_Stim_Time_Sec", "Avg_Total_Trial_Time_Sec",
-            "Estimated_Stim_ITR_Score_bits_min", "Estimated_Trial_ITR_Score_bits_min", "Score_Type_Note"
-        ]);
-        ITRCalculator.computeTargetSummaries(logs, N).forEach(ts => {
-            rows.push([
-                escapeCsv(subId), escapeCsv(ts.targetPos), escapeCsv(ts.targetLabelTh),
-                escapeCsv(ts.fundamentalFreq), escapeCsv(ts.mixedFreq),
-                ts.totalTrials, ts.correctTrials, ts.incorrectTrials,
-                ts.accuracyPct !== null ? ts.accuracyPct.toFixed(2) : "",
-                ts.avgStimTimeSec !== null ? ts.avgStimTimeSec.toFixed(3) : "",
-                ts.avgTotalTrialTimeSec !== null ? ts.avgTotalTrialTimeSec.toFixed(3) : "",
-                ts.estimatedStimITRScore !== null ? ts.estimatedStimITRScore.toFixed(4) : "",
-                ts.estimatedTrialITRScore !== null ? ts.estimatedTrialITRScore.toFixed(4) : "",
-                escapeCsv(ts.scoreTypeNote)
-            ]);
-        });
-    } else if (type === "block") {
-        filename = `${subId}_block_summary.csv`;
-        rows.push([
-            "Participant_ID", "Feedback_Condition", "Condition", "Stimulus_Pattern", "Block_No",
-            "Total_Trials", "Correct_Trials", "Incorrect_Trials", "Accuracy_Pct",
-            "Avg_Stim_Time_Sec", "Avg_Total_Trial_Time_Sec",
-            "Block_Stim_ITR_bits_min", "Block_Trial_ITR_bits_min",
-            "Mental_Fatigue_1to5", "Eye_Fatigue_1to5", "EEG_Level", "PERCLOS", "Timestamp"
-        ]);
-        grouped.blockSummaries.forEach(b => {
-            rows.push([
-                escapeCsv(b.participantId), escapeCsv(b.feedbackCondition), escapeCsv(b.condition),
-                escapeCsv(b.stimulusPattern), b.blockNum,
-                b.totalTrials, b.correctTrials, b.incorrectTrials,
-                b.accuracyPct !== null ? b.accuracyPct.toFixed(2) : "",
-                b.avgStimTimeSec !== null ? b.avgStimTimeSec.toFixed(3) : "",
-                b.avgTotalTrialTimeSec !== null ? b.avgTotalTrialTimeSec.toFixed(3) : "",
-                b.stimBasedITR !== null ? b.stimBasedITR.toFixed(4) : "",
-                b.trialBasedITR !== null ? b.trialBasedITR.toFixed(4) : "",
-                b.mentalFatigue ?? "", b.eyeFatigue ?? "", escapeCsv(b.eegLevel ?? ""), b.perclos ?? "",
-                escapeCsv(b.timestamp)
-            ]);
-        });
-    } else if (type === "condition") {
-        filename = `${subId}_condition_summary.csv`;
-        rows.push([
-            "Participant_ID", "Feedback_Condition", "Condition", "Stimulus_Pattern", "Frequency_Mode",
-            "Total_Trials", "Correct_Trials", "Incorrect_Trials", "Accuracy_Pct",
-            "Avg_Stim_Time_Sec", "Avg_Total_Trial_Time_Sec",
-            "Condition_Stim_ITR_bits_min", "Condition_Trial_ITR_bits_min", "Timestamp"
-        ]);
-        grouped.conditionSummaries.forEach(c => {
-            rows.push([
-                escapeCsv(c.participantId), escapeCsv(c.feedbackCondition), escapeCsv(c.condition),
-                escapeCsv(c.stimulusPattern), escapeCsv(c.freqMode),
-                c.totalTrials, c.correctTrials, c.incorrectTrials,
-                c.accuracyPct !== null ? c.accuracyPct.toFixed(2) : "",
-                c.avgStimTimeSec !== null ? c.avgStimTimeSec.toFixed(3) : "",
-                c.avgTotalTrialTimeSec !== null ? c.avgTotalTrialTimeSec.toFixed(3) : "",
-                c.stimBasedITR !== null ? c.stimBasedITR.toFixed(4) : "",
-                c.trialBasedITR !== null ? c.trialBasedITR.toFixed(4) : "",
-                escapeCsv(c.timestamp)
-            ]);
-        });
+    // ดาวน์โหลด Excel ที่ backend เพิ่งบันทึก — ไม่สำเร็จ = ดาวน์โหลด CSV จากหน้าเว็บแทน (ข้อมูลไม่หาย)
+    let message;
+    try {
+        if (!savedName) throw new Error("บันทึก Excel ที่ backend ไม่สำเร็จ");
+        const res = await fetch(`${getBackendBaseUrl()}/api/participants/${encodeURIComponent(subId)}/file?id=${encodeURIComponent(savedName)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        downloadBlob(savedName, await res.blob());
+        message = `บันทึก Excel และดาวน์โหลดรายงาน ${savedName} สำเร็จ`;
+    } catch (err) {
+        console.warn("[Export] ดาวน์โหลด Excel ไม่สำเร็จ ใช้ CSV แทน:", err);
+        downloadBlob(filename, new Blob([csvContent], { type: "text/csv;charset=utf-8;" }));
+        message = `ดาวน์โหลดรายงาน Excel ไม่สำเร็จ จึงดาวน์โหลด ${filename} แทน`;
     }
 
-    const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
-
-    await uploadSessionToServer(
-        filename,
-        { subject_id: subId, feedback_mode: fbMode },
-        logs,
-        checkpoints,
-        null,
-        null
-    );
-    downloadCSVBlob(filename, csvContent);
-
-    if (typeof showToast === "function") {
-        showToast(`ส่งออก ${filename} เรียบร้อยแล้ว`);
-    }
+    if (typeof showToast === "function") showToast(message);
 }

@@ -1650,7 +1650,7 @@ function startExperiment() {
                     freq: `${freqStr} Hz`,
                     targetFrequency: `${freqStr} Hz`, // <--- เพิ่มฟิลด์นี้
                     duration: stimTotal,
-                    stimDurationSec: stimTotal,
+                    stimDurationSec: flickerDur,   // เฉพาะช่วงกระพริบ ไม่รวม Cue (ใช้คำนวณ Stim-based ITR)
                     totalTrialDurationSec: restDur + stimTotal,
                     processingLatencyMs: window.latestRealEEGResult?.processingLatencyMs || 0,
                     trialStartTime: currentTrialTiming.trialStartTimeISO || new Date().toISOString(), // <--- เพิ่มฟิลด์นี้

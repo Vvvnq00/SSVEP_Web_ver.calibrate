@@ -18,7 +18,7 @@ const ITRDashboard = (() => {
             panel.id = "researcher-itr-panel-s2";
             panel.dataset.s2Tab = "itr";   
             panel.className = "clinical-card p-4 mt-3 space-y-3.5";
-            panel.innerHTML = buildPanelTemplate("s2", false);
+            panel.innerHTML = buildPanelTemplate("s2");
             stage2Sec.appendChild(panel);
         }
 
@@ -27,33 +27,12 @@ const ITRDashboard = (() => {
             const panel3 = document.createElement("section");
             panel3.id = "researcher-itr-panel-s3";
             panel3.className = "clinical-card p-4 mt-4 space-y-3.5";
-            panel3.innerHTML = buildPanelTemplate("s3", false);   // ไฟล์ CSV ย้ายไปดาวน์โหลดที่แท็บ 04 (รายงานมีชีต ITR_* แล้ว)
+            panel3.innerHTML = buildPanelTemplate("s3");   // ไฟล์ CSV ย้ายไปดาวน์โหลดที่แท็บ 04 (รายงานมีชีต ITR_* แล้ว)
             stage3Sec.appendChild(panel3);
         }
     }
    
-    function buildPanelTemplate(prefix, showExportButtons) {
-        const exportHtml = showExportButtons ? `
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="exportSeparatedITRCSV('trial')"
-                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 transition-all cursor-pointer">
-                    ↓ trial_log.csv
-                </button>
-                <button type="button" onclick="exportSeparatedITRCSV('target')"
-                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 transition-all cursor-pointer">
-                    ↓ target_summary.csv
-                </button>
-                <button type="button" onclick="exportSeparatedITRCSV('block')"
-                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 transition-all cursor-pointer">
-                    ↓ block_summary.csv
-                </button>
-                <button type="button" onclick="exportSeparatedITRCSV('condition')"
-                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#087f8c] hover:bg-[#076875] text-white shadow-sm transition-all cursor-pointer">
-                    ↓ condition_summary.csv
-                </button>
-            </div>
-        ` : "";
-
+    function buildPanelTemplate(prefix) {
         return `
             <!-- Header -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-zinc-800">
@@ -72,7 +51,6 @@ const ITRDashboard = (() => {
                         </p>
                     </div>
                 </div>
-                ${exportHtml}
             </div>
 
             <!-- KPI Cards (Compact + Accent Top Border) -->

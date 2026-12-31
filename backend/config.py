@@ -23,4 +23,4 @@ CALIBRATION_PASS_METHOD = "z"
 # ใช้ฐานข้อมูล MySQL + ระบบบัญชี/ทีมหรือไม่ (ตั้งใน backend/.env ด้วย USE_DATABASE=1 ก็ได้ — ค่าใน .env มีสิทธิ์เหนือกว่า)
 #   False = ทำงานแบบเดิม: ไม่ต้องเข้าสู่ระบบ, ไม่ต่อ MySQL, ข้อมูลอยู่ที่ backend/data_exports/ (เห็นข้อมูลเก่า)
 #   True  = เข้าสู่ระบบ + ทีม + MySQL, ข้อมูลแยกที่ backend/data_exports/teams/team_<id>/
-USE_DATABASE = False
+USE_DATABASE = True
